@@ -8,6 +8,10 @@
 export const CUSTOMER_LANGS = ['ta', 'kn', 'hi', 'en'];
 export const RIDER_LANGS = ['hi', 'ta', 'en'];
 
+// Tamil "in <language>" (spoken style): கன்னடத்துல, not கன்னடம்-ல.
+const TA_IN = { 'தமிழ்': 'தமிழ்ல', 'கன்னடம்': 'கன்னடத்துல', 'ஹிந்தி': 'ஹிந்தியில', 'ஆங்கிலம்': 'ஆங்கிலத்துல' };
+const taIn = (name) => TA_IN[name] || `${name}-ல`;
+
 export const LANG_NAMES = {
   hi: { ta: 'तमिल', kn: 'कन्नड़', hi: 'हिंदी', en: 'अंग्रेज़ी' },
   ta: { ta: 'தமிழ்', kn: 'கன்னடம்', hi: 'ஹிந்தி', en: 'ஆங்கிலம்' },
@@ -201,12 +205,12 @@ const RIDER = {
   },
   picked: {
     hi: (v) => `बढ़िया! अब ${nm(v.customer, 'hi')} के पास, ${km(v.km)} किलोमीटर। ग्राहक को ${v.lang} में बता दिया।`,
-    ta: (v) => `சூப்பர்! இப்போ ${nm(v.customer, 'ta')} கிட்ட, ${km(v.km)} கிலோமீட்டர். கஸ்டமருக்கு ${v.lang}-ல சொல்லியாச்சு.`,
+    ta: (v) => `சூப்பர்! இப்போ ${nm(v.customer, 'ta')} கிட்ட, ${km(v.km)} கிலோமீட்டர். கஸ்டமருக்கு ${taIn(v.lang)} சொல்லியாச்சு.`,
     en: (v) => `Great! Now to ${nm(v.customer, 'en')}, ${km(v.km)} km. Told the customer in ${v.lang}.`,
   },
   told: {
     hi: (v) => `ग्राहक को ${v.lang} में बता दिया: ${v.list}।`,
-    ta: (v) => `கஸ்டமருக்கு ${v.lang}-ல சொல்லியாச்சு: ${v.list}.`,
+    ta: (v) => `கஸ்டமருக்கு ${taIn(v.lang)} சொல்லியாச்சு: ${v.list}.`,
     en: (v) => `Told the customer in ${v.lang}: ${v.list}.`,
   },
   ask_minutes: { hi: () => 'कितने मिनट?', ta: () => 'எத்தனை நிமிஷம்?', en: () => 'How many minutes?' },

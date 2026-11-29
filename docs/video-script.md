@@ -26,6 +26,6 @@ Upload to YouTube as **Unlisted** (or Public), maximum 3:00. Vimeo and Google Dr
 | 2:50–3:00 | Title card again | "No API keys, runs with docker compose up. HaathFree: haath handle pe, nazar road pe." |
 
 ## If something goes wrong while recording
-- **A phrase isn't understood:** say it again shorter, or tap the matching "बोलकर देखिए" chip. It sends the same text.
+- **A phrase isn't understood:** say it again shorter, or tap the matching suggestion under "बोलकर देखें". It sends the same text.
 - **No Tamil or Kannada voice on desktop:** expected. The customer phone shows the text; Android Chrome has those voices.
 - **Start over:** Ops tab → Reset demo, then reload the rider page.
