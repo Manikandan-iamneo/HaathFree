@@ -131,7 +131,7 @@ const routes = {
     const b = await readBody(req);
     if (!['ta', 'kn', 'hi', 'en'].includes(b.lang)) return json(res, 400, { error: 'lang must be ta, kn, hi or en' });
     const o = currentOrder(b.orderId);
-    if (o) o.customerLang = b.lang;
+    if (o) P.setCustomerLang(o, b.lang);
     json(res, 200, { ok: true });
   },
 

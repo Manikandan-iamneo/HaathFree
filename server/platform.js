@@ -27,6 +27,7 @@ function summarize(type, data) {
   const cust = o ? d.customers[o.customer].name.en : '';
   switch (type) {
     case 'rider': return data.lang ? `${who} switched to ${LANG_EN[data.lang]}` : `${who} went ${data.online ? 'online' : 'offline'}`;
+    case 'customer': return `${cust} switched to ${LANG_EN[data.lang]}`;
     case 'offer': return `Order ${o.id} offered to ${who}: ${d.stores[o.store].name.en} → ${cust}`;
     case 'status': return data.status === 'delivered' ? null : `${who} ${STATUS_EN[data.status] || data.status} ${o.id}`;
     case 'message': {
@@ -279,6 +280,13 @@ export function countVoice(r, taps) {
 export function setRiderLang(r, lang) {
   r.lang = lang;
   emit('rider', { riderId: r.id, lang });
+}
+
+// The customer picked another language: every screen shows the change.
+export function setCustomerLang(o, lang) {
+  if (o.customerLang === lang) return;
+  o.customerLang = lang;
+  emit('customer', { riderId: o.riderId, orderId: o.id, lang });
 }
 
 // ------------------------------------------------------------- undo
