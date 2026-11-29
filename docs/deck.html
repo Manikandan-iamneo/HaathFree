@@ -24,6 +24,8 @@
   .num { position: absolute; right: 40px; bottom: 26px; color: var(--muted-foreground); font-size: 14px; }
   .brandmark { position: absolute; left: 72px; bottom: 26px; color: var(--muted-foreground); font-size: 14px; }
   .brandmark b { color: var(--foreground); }
+  a { color: inherit; text-decoration: none; }
+  a.link { color: var(--primary); }
   .kicker { color: var(--accent); font-weight: 600; letter-spacing: .3em; text-transform: uppercase; font-size: 13px; margin: 0 0 10px; }
   h1, h2, h3, .big, .quote { font-family: 'Bricolage Grotesque', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', system-ui, sans-serif; }
   h1 { font-size: 88px; line-height: 1; margin: 0 0 18px; font-weight: 800; letter-spacing: -0.025em; }
@@ -63,7 +65,7 @@
   <h1>Haath<span>Free</span></h1>
   <p class="quote">A voice mode for India's delivery riders.<br><span class="lime">Haath handle pe, nazar road pe.</span> <span class="muted">(Hands on the handle, eyes on the road.)</span></p>
   <p class="muted" style="margin-top:20px">Riders run the whole delivery by speaking Hindi, Tamil or English. Customers get every update in their own language.</p>
-  <span class="brandmark">Working prototype. Runs with <b>docker compose up</b> and no API keys.</span>
+  <span class="brandmark">Working prototype · Live: <b><a href="https://haathfree.onrender.com">haathfree.onrender.com</a></b> · Demo video: <b><a href="https://youtu.be/7Hbo-BUrbr4">youtu.be/7Hbo-BUrbr4</a></b> · Runs with <b>docker compose up</b>, no API keys</span>
 </section>
 
 <section class="slide">
@@ -283,9 +285,9 @@
 
 <section class="slide">
   <p class="kicker">Why us</p>
-  <h2>Built by someone who has done the deliveries</h2>
-  <p class="quote">"I'm a software engineer, and I've also worked part-time as a delivery rider. I've stopped at gates, unlocked my phone with one hand, and typed in English to a customer who spoke another language. HaathFree is the app I wanted on those shifts."</p>
-  <p class="muted" style="margin-top:22px">Solo builder.</p>
+  <h2>Built by someone who had the accident</h2>
+  <p class="quote">"I'm a software engineer. Early in my career, money was tight, so I delivered part-time for Instamart, Zomato and Swiggy. Riding back to the store on a highway, a new order popped up. Offers last seconds, so I tried to tap <span class="lime">Accept</span> while riding, and had an accident. I couldn't even tell customers, 'I'm in traffic, I'll be there soon.' HaathFree is the app I needed on those shifts."</p>
+  <p class="muted" style="margin-top:22px">Solo builder: the voice engine, the rider, customer and ops apps, tests, Docker and the demo.</p>
   <span class="num">13</span>
 </section>
 
@@ -293,7 +295,7 @@
   <p class="kicker">The ask</p>
   <h2>Pilot HaathFree with one platform, one city, 500 riders</h2>
   <div class="grid2">
-    <div class="card"><h3>Try it now</h3><ul><li><b>docker compose up</b> → http://localhost:3000 (Chrome/Edge)</li><li>Rider and customer side by side; the ops dashboard at /ops</li><li>No API keys; every step also works by tap or typing</li></ul></div>
+    <div class="card"><h3>Try it now</h3><ul><li>Live: <a class="link" href="https://haathfree.onrender.com"><b>haathfree.onrender.com</b></a> (Chrome/Edge; first load can take a minute)</li><li>Demo video: <a class="link" href="https://youtu.be/7Hbo-BUrbr4"><b>youtu.be/7Hbo-BUrbr4</b></a></li><li>Code: <a class="link" href="https://github.com/Manikandan-iamneo/HaathFree"><b>github.com/Manikandan-iamneo/HaathFree</b></a>, runs with <b>docker compose up</b>, no API keys</li><li>Every step also works by tap or typing</li></ul></div>
     <div class="card"><h3>Next 30 days</h3><ul><li>Real-rider testing on Android in Bengaluru and Chennai</li><li>Bluetooth-helmet push-to-talk</li><li>Two more rider languages</li><li>Platform SDK and a pilot agreement</li></ul></div>
   </div>
   <p class="quote" style="margin-top:28px"><span class="lime">Haath handle pe, nazar road pe.</span></p>
