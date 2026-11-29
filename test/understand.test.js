@@ -1,0 +1,117 @@
+// Speech understanding: numbers and intents in Hindi, Tamil, English, Kannada.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { tokenize } from '../server/text.js';
+import { readNumbers, extractAmount, extractMinutes, extractOtp, extractFloor, extractFlat } from '../server/numbers.js';
+import { understandRider, understandCustomer, pickBest } from '../server/understand.js';
+
+const amount = (s) => { const t = tokenize(s); return extractAmount(t, readNumbers(t), { loose: true }); };
+const minutes = (s) => { const t = tokenize(s); return extractMinutes(t, readNumbers(t)); };
+const otp = (s) => { const t = tokenize(s); return extractOtp(t, readNumbers(t)); };
+const floor = (s) => { const t = tokenize(s); return extractFloor(t, readNumbers(t)); };
+
+test('rupee amounts the way people say them', () => {
+  assert.equal(amount('dhai sau rupaye'), 250);
+  assert.equal(amount('saade teen sau'), 350);
+  assert.equal(amount('ek hazaar do sau rupaye'), 1200);
+  assert.equal(amount('pandrah sau rupees'), 1500);
+  assert.equal(amount('चार सौ पचास रुपये'), 450);
+  assert.equal(amount('நானூற்று ஐம்பது ரூபாய்'), 450);
+  assert.equal(amount('ஆயிரத்து இருநூற்று ஐம்பது ரூபாய்'), 1250);
+  assert.equal(amount('four fifty rupees'), 450);
+  assert.equal(amount('₹450 cash'), 450);
+  assert.equal(amount('Rs.1,250'), 1250);
+  assert.equal(amount('dedh hazaar'), 1500);
+});
+
+test('minutes, hours and half hours', () => {
+  assert.equal(minutes('10 minute mein pahunch raha hoon'), 10);
+  assert.equal(minutes('das minute'), 10);
+  assert.equal(minutes('பத்து நிமிஷத்துல வரேன்'), 10);
+  assert.equal(minutes('ಎರಡು ನಿಮಿಷ'), 2);
+  assert.equal(minutes('aadha ghanta'), 30);
+  assert.equal(minutes('half an hour'), 30);
+  assert.equal(minutes('அரை மணி நேரம்'), 30);
+});
+
+test('OTP digits in every script', () => {
+  assert.equal(otp('OTP 4 5 2 1'), '4521');
+  assert.equal(otp('otp char paanch do ek'), '4521');
+  assert.equal(otp('ओटीपी 4521'), '4521');
+  assert.equal(otp('ஓடிபி நாலு அஞ்சு ரெண்டு ஒண்ணு'), '4521');
+  assert.equal(otp('O T P four five two one'), '4521');
+});
+
+test('floors and flat numbers', () => {
+  assert.equal(floor('teesri manzil'), 3);
+  assert.equal(floor('3rd floor'), 3);
+  assert.equal(floor('மூணாவது மாடி'), 3);
+  assert.equal(floor('3வது மாடி'), 3);
+  assert.equal(floor('ಮೂರನೇ ಮಹಡಿ'), 3);
+  assert.equal(floor('ground floor'), 0);
+  const t = tokenize('floor 3, flat 304');
+  assert.equal(extractFlat(t, readNumbers(t)), '304');
+});
+
+const intents = (s) => understandRider(s, 'hi').intents;
+
+test('rider commands in Hindi (both scripts), Tamil and English', () => {
+  for (const s of ['Duty shuru', 'ड्यूटी शुरू', 'டூட்டி ஸ்டார்ட்', 'go online']) assert.ok(intents(s).includes('online'), s);
+  for (const s of ['haan accept', 'हां ले लो', 'சரி எடுக்கிறேன்', 'take it']) assert.ok(intents(s).includes('accept'), s);
+  for (const s of ['Restaurant pahunch gaya', 'रेस्टोरेंट पहुंच गया', 'கடைக்கு வந்துட்டேன்', 'I reached the store']) assert.deepEqual(intents(s), ['arrived'], s);
+  for (const s of ['order le liya', 'ऑर्डर ले लिया', 'எடுத்துட்டேன்', 'picked up, on my way']) assert.deepEqual(intents(s), ['picked_up'], s);
+  for (const s of ['paisa mil gaya, delivered', 'पैसा मिल गया डिलीवर हो गया', 'பணம் வந்துடுச்சு டெலிவர் பண்ணிட்டேன்']) assert.deepEqual(intents(s), ['paid', 'delivered'], s);
+  for (const s of ['aaj kitna kamaya', 'आज कितना कमाया']) assert.deepEqual(intents(s), ['earnings'], s);
+});
+
+test('one sentence, two things: arrived and the gate is closed', () => {
+  assert.deepEqual(intents('Gate pe hoon, gate band hai'), ['arrived', 'gate_closed']);
+  assert.deepEqual(intents('गेट पे हूं गेट बंद है'), ['arrived', 'gate_closed']);
+  assert.deepEqual(intents('கேட்ல இருக்கேன் கேட் மூடியிருக்கு'), ['arrived', 'gate_closed']);
+});
+
+test('messages for the customer, with minutes and free text', () => {
+  const a = understandRider('customer ko bolo 10 minute', 'hi');
+  assert.ok(a.marker);
+  assert.equal(a.slots.minutes, 10);
+  const b = understandRider('கஸ்டமர் கிட்ட சொல்லு பத்து நிமிஷத்துல வரேன்', 'ta');
+  assert.equal(b.lang, 'ta');
+  assert.equal(b.slots.minutes, 10);
+  const c = understandRider('customer ko bolo main blue shirt mein hoon', 'hi');
+  assert.equal(c.freeText, 'main blue shirt mein hoon');
+});
+
+test('cash: spoken amounts and the QR request', () => {
+  const u = understandRider('चार सौ पचास कैश', 'hi');
+  assert.deepEqual(u.intents, ['cash']);
+  assert.equal(u.slots.amount, 450);
+  assert.equal(understandRider('show QR four fifty', 'en').slots.amount, 450);
+});
+
+test('safety words: SOS and problems', () => {
+  assert.deepEqual(intents('accident ho gaya'), ['sos']);
+  assert.deepEqual(intents('help'), ['help']);
+  assert.deepEqual(intents('tyre puncture'), ['issue_vehicle']);
+  assert.deepEqual(intents('customer phone nahi utha raha'), ['issue_no_response']);
+});
+
+test('customer replies in Tamil, Kannada, Hindi and English', () => {
+  const c = (s, l = 'ta') => understandCustomer(s, l);
+  assert.deepEqual(c('கீழ வரேன்').intents, ['coming_down']);
+  assert.deepEqual(c('ಕೆಳಗೆ ಬರ್ತೀನಿ', 'kn').intents, ['coming_down']);
+  assert.equal(c('ಕೆಳಗೆ ಬರ್ತೀನಿ', 'ta').lang, 'kn');
+  assert.deepEqual(c('ரெண்டு நிமிஷம் வெயிட் பண்ணுங்க').intents, ['wait']);
+  assert.equal(c('ரெண்டு நிமிஷம் வெயிட் பண்ணுங்க').slots.minutes, 2);
+  assert.deepEqual(c('ಸೆಕ್ಯೂರಿಟಿಗೆ ಕೊಡಿ', 'kn').intents, ['leave_security']);
+  const f = c('மூணாவது மாடி, ஃப்ளாட் 304');
+  assert.deepEqual([f.intents, f.slots.floor, f.slots.flat], [['floor'], 3, '304']);
+  assert.deepEqual(c('aa raha hoon', 'hi').intents, ['coming_down']);
+  assert.deepEqual(c('leave it at the door', 'en').intents, ['leave_door']);
+  assert.deepEqual(c('OTP 4521', 'en').intents, ['share_otp']);
+  assert.deepEqual(c('near the big temple opposite SBI', 'en').intents, []);
+});
+
+test('the best of several recogniser guesses wins', () => {
+  const u = pickBest(['older leave a', 'order le liya'], understandRider, 'hi');
+  assert.deepEqual(u.intents, ['picked_up']);
+});

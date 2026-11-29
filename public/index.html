@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hi" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <title>HaathFree demo: rider and customer, side by side</title>
+  <meta name="description" content="Follow one delivery from both ends: Ravi speaks Hindi, Kavya reads Tamil, and HaathFree carries every update across languages.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23f6b524'/%3E%3Crect x='9.5' y='5' width='5' height='9' rx='2.5' fill='%23271a05'/%3E%3Cpath d='M7.5 11.5a4.5 4.5 0 0 0 9 0M12 16v3' stroke='%23271a05' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main class="min-h-screen bg-road">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <header class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.3em] text-accent">Voice mode for delivery riders</p>
+          <h1 class="mt-2 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">Haath<span class="text-primary">Free</span></h1>
+          <p class="mt-3 font-display text-2xl font-semibold" lang="hi">हाथ हैंडल पे, नज़र रोड पे</p>
+          <p class="text-sm text-muted-foreground">Hands on the handle, eyes on the road</p>
+        </div>
+        <nav class="flex flex-wrap gap-2" id="stageLinks" aria-label="Open each app on its own"></nav>
+      </header>
+
+      <div class="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)_minmax(0,1fr)]">
+        <div>
+          <p class="mb-2 text-center font-display text-lg font-semibold" id="riderLabel">Rider: Ravi speaks Hindi</p>
+          <div class="relative mx-auto w-full max-w-[400px] overflow-hidden rounded-[2.25rem] border-[6px] border-secondary shadow-phone">
+            <div id="rider"></div>
+          </div>
+        </div>
+        <div class="lg:sticky lg:top-6">
+          <section class="rounded-3xl border border-border bg-card p-5" aria-live="polite" id="crossing"><p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">Latest message, across languages</p><p class="mt-3 text-sm leading-relaxed text-muted-foreground">Say 'Duty shuru' on the rider app. Every message between the rider and the customer shows up here as it crosses languages.</p></section>
+        </div>
+        <div>
+          <p class="mb-2 text-center font-display text-lg font-semibold" id="custLabel">Customer: Kavya reads Tamil</p>
+          <div class="relative mx-auto w-full max-w-[400px] overflow-hidden rounded-[2.25rem] border-[6px] border-secondary shadow-phone">
+            <iframe class="customer-frame block h-[760px] w-full border-0 bg-paper" src="/customer?embed=1" allow="microphone; autoplay" title="Customer app"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { icon } from './icons.js';
+    document.getElementById('stageLinks').innerHTML = [['/customer', 'Open customer app'], ['/ops', 'Open ops dashboard'], ['/rider', 'Open rider app']]
+      .map(([href, label]) => `<a href="${href}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:border-primary">${label}${icon('ArrowUpRight', 'size-4')}</a>`).join('');
+  </script>
+  <script type="module" src="rider.js"></script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+// The rider's voice turn: understood words + the order's state → platform
+// actions, messages to the customer and one spoken reply. The same words mean
+// different things by state ("ho gaya" = picked up at the store, delivered at
+// the gate). Risky steps ask first; anything else can be undone by voice.
+import * as P from './platform.js';
+import { riderSay, join, sentLabel, langName, listJoin, ACTION_LABEL, EXAMPLES } from './messages.js';
+
+// Estimated taps/keystrokes a rider would otherwise spend on each action
+// (typing a short chat message ≈ 22 keystrokes on a phone keyboard).
+export const TAPS = { online: 2, offline: 2, accept: 2, reject: 3, arrived: 2, picked_up: 2, message: 22, call: 3, navigate: 3, otp: 6, qr: 4, paid: 2, delivered: 3, earnings: 3, details: 2, sos: 4, issue: 8 };
+
+const sessions = new Map();
+export function session(id) {
+  if (!sessions.has(id)) sessions.set(id, { pending: null, lastReply: null, misses: 0 });
+  return sessions.get(id);
+}
+export function resetSessions() { sessions.clear(); }
+
+export function stateOf(r, o) {
+  if (!o) return r.online ? 'idle' : 'offline';
+  return o.status;
+}
+
+export function examplesFor(state, lang) {
+  const e = EXAMPLES[state] || EXAMPLES.idle;
+  return e[lang] || e.en;
+}
+
+const mapUrl = (place, city) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place}, ${city}`)}`;
+
+// The new-order announcement, in the rider's language.
+export function offerReadout(riderId = 'r1') {
+  const r = P.getRider(riderId);
+  const o = P.activeOrder(r);
+  if (!o || o.status !== 'offered') return null;
+  const v = P.varsOf(o);
+  const reply = riderSay('new_order', r.lang, { store: v.store, km: o.pickupKm + o.dropKm, payout: o.payout, cod: v.cod });
+  session(riderId).lastReply = reply;
+  return reply;
+}
+
+// A customer's message, ready to be read to the rider.
+export function messageReadout(riderId, msg) {
+  const r = P.getRider(riderId);
+  if (msg.key === 'free') {
+    const t = msg.text[r.lang];
+    const said = riderSay('customer_said', r.lang, { lang: (l) => langName(msg.free.lang, l), text: t || msg.free.text });
+    return { ...said, translated: Boolean(t), original: msg.free };
+  }
+  return { lang: r.lang, text: msg.text[r.lang] || msg.text.en, en: msg.text.en };
+}
+
+export function riderTurn(riderId, u) {
+  const r = P.getRider(riderId);
+  const s = session(riderId);
+  const lang = ['hi', 'ta', 'en'].includes(u.lang) ? u.lang : r.lang;
+  const spoken = { lang, text: u.text }; // kept with each message so the customer can see the original words
+  const I = u.intents;
+  const has = (k) => I.includes(k);
+  const says = [];
+  const effects = [];
+  const told = [];
+  const say = (k, v) => says.push(riderSay(k, lang, v));
+  const count = (k) => P.countVoice(r, TAPS[k] ?? 2);
+  let o = P.activeOrder(r);
+  const city = P.cityOf().en;
+
+  const finish = () => {
+    if (told.length && o) says.push(riderSay('told', lang, { lang: (l) => langName(o.customerLang, l), list: (l) => listJoin(told.map(([k, v]) => sentLabel(k, l, v)), l) }));
+    const reply = says.length ? join(lang, says) : null;
+    if (reply) s.lastReply = reply;
+    const now = P.activeOrder(r);
+    return { heard: u.text, intents: I, reply, effects, pending: s.pending?.kind || null, state: stateOf(r, now) };
+  };
+  const tell = (key, v = {}) => {
+    P.sendToCustomer(o, key, v, spoken);
+    told.push([key, v]);
+    count('message');
+  };
+
+  const doSos = () => {
+    P.raiseAlert('sos', r, o, u.text);
+    count('sos');
+    s.pending = null;
+    say('sos_ok');
+    effects.push({ type: 'sos' });
+    return finish();
+  };
+
+  const pickUp = () => {
+    P.checkpoint(r, o, ACTION_LABEL.picked_up);
+    if (o.status === 'accepted') P.setStatus(o, 'at_pickup');
+    P.setStatus(o, 'picked_up');
+    count('picked_up');
+    P.sendToCustomer(o, 'picked_up', {}, spoken);
+    const v = P.varsOf(o);
+    say('picked', { customer: v.customer, km: o.dropKm, lang: (l) => langName(o.customerLang, l) });
+  };
+
+  // Returns true if the OTP is right.
+  const checkOtp = (digits) => {
+    if (!o.otpRequired) { say('otp_not_needed'); return true; }
+    if (o.otpVerified) return true;
+    const ok = P.verifyOtp(o, digits);
+    count('otp');
+    if (ok) say('otp_ok');
+    else { s.pending = { kind: 'otp' }; say('otp_wrong', { digits }); }
+    return ok;
+  };
+
+  const tryDeliver = () => {
+    if (o.payment.mode === 'cod' && !o.payment.paid) {
+      s.pending = { kind: 'confirm_paid' };
+      say('ask_paid', { amount: o.payment.due });
+      return finish();
+    }
+    if (o.otpRequired && !o.otpVerified) {
+      s.pending = { kind: 'otp' };
+      say('need_otp');
+      return finish();
+    }
+    P.checkpoint(r, o, ACTION_LABEL.delivered);
+    if (o.status !== 'at_drop') P.setStatus(o, 'at_drop');
+    const res = P.deliver(o, r, spoken);
+    count('delivered');
+    s.pending = null;
+    say('delivered', res);
+    effects.push({ type: 'delivered', ...res });
+    return finish();
+  };
+
+  const handleCash = () => {
+    if (o.payment.mode !== 'cod') { say('prepaid_no_cash'); return; }
+    if (o.payment.paid) { say('already_paid'); return; }
+    const due = o.payment.due;
+    const said = u.slots.amount;
+    const qr = P.showQr(o, due, spoken);
+    count('qr');
+    effects.push({ type: 'qr', amount: due, link: qr.link, demo: qr.demo });
+    if (said && Math.abs(said - due) >= 1) say('qr_mismatch', { due, said });
+    else say('qr', { amount: due });
+  };
+
+  // ---------------------------------------------------------- 1. a question we asked
+  if (s.pending) {
+    const p = s.pending;
+    s.pending = null;
+    if (p.kind === 'confirm_sos') {
+      if (has('yes') || has('sos')) return doSos();
+      if (has('no')) { say('cancelled'); return finish(); }
+    }
+    if (p.kind === 'confirm_paid' && o) {
+      if ((has('yes') || has('paid')) && !has('cash')) {
+        P.checkpoint(r, o, ACTION_LABEL.paid);
+        P.markPaid(o, 'cash', spoken);
+        count('paid');
+        say('paid_ok', { amount: o.payment.due });
+        return tryDeliver();
+      }
+      if (has('no')) { say('need_payment', { amount: o.payment.due }); return finish(); }
+    }
+    if (p.kind === 'minutes' && o) {
+      const bare = typeof u.slots.bare === 'number' && u.slots.bare > 0 && u.slots.bare <= 120 ? u.slots.bare : null;
+      const m = u.slots.minutes ?? bare;
+      if (m) { tell(p.key, { n: m }); return finish(); }
+    }
+    if (p.kind === 'otp' && o) {
+      const d = u.slots.otp || u.slots.otpLoose;
+      if (d) {
+        const ok = checkOtp(d);
+        if (ok && (has('delivered') || has('done') || o.status === 'at_drop')) return tryDeliver();
+        return finish();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------- 2. safety and meta
+  if (has('sos')) return doSos();
+  const specific = I.filter((k) => !['help', 'yes', 'no', 'done', 'repeat'].includes(k));
+  if (has('help') && !specific.length) {
+    s.pending = { kind: 'confirm_sos' };
+    say('sos_confirm');
+    return finish();
+  }
+  if (has('undo')) {
+    const label = P.undo(r);
+    s.pending = null;
+    if (label) say('undo_ok', { what: label[lang] || label.en });
+    else say('nothing_to_undo');
+    return finish();
+  }
+  if (has('repeat') && !specific.length) {
+    if (s.lastReply) says.push(s.lastReply);
+    else say('no_order');
+    return finish();
+  }
+  if (has('help_commands')) {
+    say('help', { examples: examplesFor(stateOf(r, o), lang).join(', ') });
+    return finish();
+  }
+  if (has('earnings') && specific.length === 1) {
+    count('earnings');
+    say('earnings', r.today);
+    return finish();
+  }
+
+  // ---------------------------------------------------------- 3. duty
+  if (has('offline')) {
+    if (o && o.status !== 'offered') { say('finish_first'); return finish(); }
+    if (o) P.reject(o, r);
+    P.checkpoint(r, null, ACTION_LABEL.offline);
+    P.goOffline(r);
+    count('offline');
+    say('offline_ok');
+    return finish();
+  }
+  if (has('online') || has('next_order')) {
+    if (!r.online) {
+      P.checkpoint(r, null, ACTION_LABEL.online);
+      P.goOnline(r);
+      count('online');
+      say('online_ok');
+      return finish();
+    }
+    if (!o) { P.scheduleOffer(r, 400); say('waiting'); return finish(); }
+    if (o.status === 'offered') { says.push(offerReadout(r.id)); return finish(); }
+    if (!specific.filter((k) => !['online', 'next_order'].includes(k)).length) { say('finish_first'); return finish(); }
+  }
+  if (!o) {
+    say(r.online ? 'waiting' : 'go_online_first');
+    return finish();
+  }
+
+  // ---------------------------------------------------------- 4. a new order on offer
+  if (o.status === 'offered') {
+    if (has('accept') || (has('yes') && !has('reject') && !has('no'))) {
+      P.checkpoint(r, o, ACTION_LABEL.accept);
+      P.accept(o, spoken);
+      count('accept');
+      s.misses = 0;
+      const v = P.varsOf(o);
+      say('accepted', { store: v.store, km: o.pickupKm });
+      return finish();
+    }
+    if (has('reject') || has('no')) {
+      P.checkpoint(r, o, ACTION_LABEL.reject);
+      P.reject(o, r);
+      count('reject');
+      say('rejected');
+      return finish();
+    }
+    if (has('details') || has('repeat')) { says.push(offerReadout(r.id)); return finish(); }
+    say('hint_offer');
+    return finish();
+  }
+
+  // ---------------------------------------------------------- 5. an order in progress
+  let handled = false;
+  if (u.slots.otp && ['picked_up', 'at_drop'].includes(o.status)) {
+    const fresh = o.otpRequired && !o.otpVerified;
+    const ok = checkOtp(u.slots.otp);
+    handled = true;
+    if (!ok) return finish();
+    // A correct OTP at the door is the proof of delivery, as in the platforms' own apps.
+    if (fresh) return tryDeliver();
+  }
+
+  for (const it of I) {
+    const st = o.status;
+    switch (it) {
+      case 'arrived':
+        if (st === 'accepted') {
+          P.checkpoint(r, o, ACTION_LABEL.arrived_store);
+          P.setStatus(o, 'at_pickup');
+          count('arrived');
+          P.sendToCustomer(o, 'at_store', {}, spoken);
+          say('at_store', P.varsOf(o));
+        } else if (st === 'picked_up') {
+          P.checkpoint(r, o, ACTION_LABEL.arrived_drop);
+          P.setStatus(o, 'at_drop');
+          count('arrived');
+          tell('arrived');
+        }
+        handled = true;
+        break;
+      case 'picked_up':
+        if (st === 'accepted' || st === 'at_pickup') pickUp();
+        handled = true;
+        break;
+      case 'done':
+        if (st === 'at_pickup') { pickUp(); handled = true; } else if (st === 'at_drop') return tryDeliver();
+        break;
+      case 'not_ready':
+        tell('not_ready', { n: u.slots.minutes });
+        handled = true;
+        break;
+      case 'eta':
+        if (u.slots.minutes) tell('eta', { n: u.slots.minutes });
+        else { s.pending = { kind: 'minutes', key: 'eta' }; say('ask_minutes'); }
+        handled = true;
+        break;
+      case 'traffic':
+        tell('traffic', { n: u.slots.minutes });
+        handled = true;
+        break;
+      case 'rain':
+      case 'come_down':
+      case 'gate_closed':
+      case 'cant_find':
+      case 'which_floor':
+        tell(it);
+        handled = true;
+        break;
+      case 'ask_otp':
+        if (!o.otpRequired) say('otp_not_needed');
+        else if (!u.slots.otp) tell('ask_otp');
+        handled = true;
+        break;
+      case 'call_customer':
+        P.sendToCustomer(o, 'calling', {}, spoken);
+        count('call');
+        effects.push({ type: 'call', name: P.varsOf(o).customer });
+        say('calling', P.varsOf(o));
+        handled = true;
+        break;
+      case 'navigate': {
+        const toStore = st === 'accepted' || st === 'at_pickup';
+        const place = toStore ? P.storeOf(o).area.en : P.customerOf(o).area.en;
+        effects.push({ type: 'map', url: mapUrl(place, city) });
+        count('navigate');
+        say('map');
+        handled = true;
+        break;
+      }
+      case 'details':
+        count('details');
+        say('details', P.varsOf(o));
+        handled = true;
+        break;
+      case 'cash':
+        handleCash();
+        handled = true;
+        break;
+      case 'paid':
+        if (o.payment.mode !== 'cod') say('prepaid_no_cash');
+        else if (o.payment.paid) say('already_paid');
+        else {
+          P.checkpoint(r, o, ACTION_LABEL.paid);
+          P.markPaid(o, 'cash', spoken);
+          count('paid');
+          say('paid_ok', { amount: o.payment.due });
+        }
+        handled = true;
+        break;
+      case 'delivered':
+        return tryDeliver();
+      case 'issue_vehicle':
+        P.raiseAlert('vehicle', r, o, u.text);
+        count('issue');
+        P.sendToCustomer(o, 'vehicle_issue', {}, spoken);
+        say('issue_vehicle');
+        handled = true;
+        break;
+      case 'issue_no_response':
+        P.raiseAlert('no_response', r, o, u.text);
+        count('issue');
+        say('issue_no_response');
+        handled = true;
+        break;
+      case 'earnings':
+        count('earnings');
+        say('earnings', r.today);
+        handled = true;
+        break;
+      default:
+        break;
+    }
+  }
+
+  // "Customer ko bolo 10 minute" / "customer ko bolo main blue shirt mein hoon".
+  if (!handled && u.marker) {
+    if (u.slots.minutes) { tell('eta', { n: u.slots.minutes }); handled = true; }
+    else if (u.freeText) {
+      P.sendFreeToCustomer(o, u.freeText, lang);
+      told.push(['free', {}]);
+      count('message');
+      handled = true;
+    }
+  }
+  // A bare OTP at the door: "4 5 2 1".
+  if (!handled && !I.length && o.otpRequired && !o.otpVerified && ['picked_up', 'at_drop'].includes(o.status) && u.slots.otpLoose) {
+    const ok = checkOtp(u.slots.otpLoose);
+    handled = true;
+    if (!ok) return finish();
+    return tryDeliver();
+  }
+  // A bare "10 minute": a delay at the store, or an ETA on the road.
+  if (!handled && u.slots.minutes && ['accepted', 'at_pickup', 'picked_up'].includes(o.status) && !I.length) {
+    tell(o.status === 'at_pickup' ? 'not_ready' : 'eta', { n: u.slots.minutes });
+    handled = true;
+  }
+
+  if (!handled && !says.length && !told.length) {
+    s.misses += 1;
+    if (s.misses >= 2) say('unclear2', { example: examplesFor(stateOf(r, o), lang)[0].replace(/'/g, '') });
+    else say('unclear1');
+    return finish();
+  }
+  s.misses = 0;
+  return finish();
+}
+
+// What the customer said (or tapped), sent to the rider in the rider's language.
+const CUSTOMER_KEYS = new Set(['coming_down', 'wait', 'leave_security', 'leave_door', 'floor', 'call_me', 'come_in', 'thanks', 'paid', 'share_otp']);
+
+export function customerTurn(o, u) {
+  const sent = [];
+  for (const it of u.intents) {
+    if (!CUSTOMER_KEYS.has(it)) continue;
+    const said = { lang: u.lang, text: u.text };
+    if (it === 'wait') sent.push(P.sendToRider(o, 'wait', { n: u.slots.minutes }, 'customer', said));
+    else if (it === 'floor') sent.push(P.sendToRider(o, 'floor', { floor: u.slots.floor, flat: u.slots.flat }, 'customer', said));
+    else if (it === 'share_otp') sent.push(P.sendToRider(o, 'share_otp', { digits: u.slots.otp }, 'customer', said));
+    else sent.push(P.sendToRider(o, it, {}, 'customer', said));
+  }
+  if (!sent.length && u.text.trim()) sent.push(P.sendFreeToRider(o, u.text.trim().slice(0, 300), u.lang));
+  return sent;
+}
+
+// A tap on a quick-reply button (no speech needed).
+export function customerQuick(o, intent, vars = {}, label = null) {
+  if (!CUSTOMER_KEYS.has(intent)) return null;
+  const clean = {};
+  if (intent === 'wait' && Number.isFinite(Number(vars.n))) clean.n = Math.min(60, Math.max(1, Math.round(Number(vars.n))));
+  if (intent === 'floor') {
+    if (Number.isFinite(Number(vars.floor))) clean.floor = Math.min(60, Math.max(0, Math.round(Number(vars.floor))));
+    if (vars.flat) clean.flat = String(vars.flat).replace(/[^0-9A-Za-z-]/g, '').slice(0, 8);
+  }
+  return P.sendToRider(o, intent, clean, 'customer', label ? { lang: o.customerLang, text: String(label).slice(0, 120) } : null);
+}

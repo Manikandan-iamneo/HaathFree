@@ -1,0 +1,14 @@
+{
+  "name": "haathfree",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HaathFree: a voice mode for delivery riders. Run a whole delivery by speaking Hindi, Tamil or English; customers get updates in their own language.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

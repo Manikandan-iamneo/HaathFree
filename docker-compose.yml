@@ -1,0 +1,17 @@
+# One command: docker compose up --build   then open http://localhost:3000
+# No keys needed. Optional settings go in a .env file (see .env.example).
+services:
+  haathfree:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      UPI_VPA: ${UPI_VPA:-}
+      UPI_NAME: ${UPI_NAME:-}
+    volumes:
+      - haathfree-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  haathfree-data:

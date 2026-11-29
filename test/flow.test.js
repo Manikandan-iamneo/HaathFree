@@ -1,0 +1,198 @@
+// The whole core flow, end to end, without a browser: a Hindi-speaking rider
+// delivers to a Tamil speaker (prepaid, OTP) and then to a Kannada speaker
+// (cash on delivery via a spoken amount and a UPI QR).
+import { test, before, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+
+process.env.HAATHFREE_MEMORY = '1';
+delete process.env.UPI_VPA;
+
+let P;
+let riderTurn;
+let customerTurn;
+let understandRider;
+let understandCustomer;
+let resetSessions;
+
+before(async () => {
+  P = await import('../server/platform.js');
+  ({ riderTurn, customerTurn, resetSessions } = await import('../server/rider-policy.js'));
+  ({ understandRider, understandCustomer } = await import('../server/understand.js'));
+});
+
+beforeEach(() => {
+  P.setOfferDelay(null);
+  resetSessions();
+  P.reset();
+});
+
+const rider = () => P.getRider('r1');
+const order = () => P.activeOrder(rider());
+const say = (text) => riderTurn('r1', understandRider(text, rider().lang));
+const lastToCustomer = () => order().messages.filter((m) => m.from === 'rider').at(-1);
+
+function startShift() {
+  say('Duty shuru');
+  assert.equal(rider().online, true);
+  const o = P.offerNext('r1');
+  assert.ok(o, 'an order is offered');
+  return o;
+}
+
+test('prepaid order: accept → store → pick up → message → gate → OTP → delivered', () => {
+  startShift();
+  assert.equal(order().status, 'offered');
+  assert.equal(order().customerLang, 'ta');
+
+  let out = say('haan accept');
+  assert.equal(order().status, 'accepted');
+  assert.match(out.reply.text, /बिरयानी जंक्शन/);
+  assert.equal(lastToCustomer().key, 'assigned');
+
+  say('Restaurant pahunch gaya');
+  assert.equal(order().status, 'at_pickup');
+
+  out = say('order le liya');
+  assert.equal(order().status, 'picked_up');
+  assert.match(out.reply.text, /तमिल/, 'rider hears that the customer was told in Tamil');
+
+  out = say('customer ko bolo 10 minute');
+  const eta = lastToCustomer();
+  assert.equal(eta.key, 'eta');
+  assert.match(eta.text.ta, /10 நிமிடத்தில்/);
+  assert.match(eta.text.kn, /10 ನಿಮಿಷದಲ್ಲಿ/);
+  assert.deepEqual(eta.said, { lang: 'hi', text: 'customer ko bolo 10 minute' }, 'the rider\'s own words travel with the message');
+  assert.match(out.reply.text, /10 मिनट/);
+  assert.match(out.reply.en, /Told the customer in Tamil: .*10 min/i, 'the English gloss is all English');
+  assert.doesNotMatch(out.reply.en, /[ऀ-ॿ஀-௿]/);
+
+  out = say('Gate pe hoon, gate band hai');
+  assert.equal(order().status, 'at_drop');
+  const keys = order().messages.filter((m) => m.from === 'rider').slice(-2).map((m) => m.key);
+  assert.deepEqual(keys, ['arrived', 'gate_closed']);
+  assert.match(out.reply.text, /गेट बंद है/);
+
+  // The customer answers in Tamil; the rider gets it in Hindi.
+  const sent = customerTurn(order(), understandCustomer('கீழ வரேன்', 'ta'));
+  assert.equal(sent[0].key, 'coming_down');
+  assert.equal(sent[0].text.hi, 'ग्राहक नीचे आ रहे हैं।');
+
+  out = say('delivered');
+  assert.equal(out.pending, 'otp', 'asks for the OTP first');
+  assert.equal(order().status, 'at_drop');
+
+  out = say('4 5 2 1');
+  assert.equal(order(), null, 'delivered, no active order');
+  assert.deepEqual(rider().today.count, 6);
+  assert.deepEqual(rider().today.total, 312);
+  assert.match(out.reply.text, /डिलीवर हो गया/);
+  assert.ok(out.effects.some((e) => e.type === 'delivered'));
+});
+
+test('cash on delivery: spoken amount → UPI QR → "haan" → delivered', () => {
+  startShift();
+  say('haan');           // order 1 (prepaid)
+  P.getOrder(order().id).status = 'delivered';
+  rider().orderId = null; // skip ahead to the second order
+  const o = P.offerNext('r1');
+  assert.equal(o.payment.mode, 'cod');
+  assert.equal(o.customerLang, 'kn');
+
+  say('accept');
+  say('reached the store');
+  say('picked up');
+  say('I have reached');
+  assert.equal(order().status, 'at_drop');
+
+  const out = say('450 cash');
+  const qr = out.effects.find((e) => e.type === 'qr');
+  assert.ok(qr);
+  assert.equal(qr.amount, 450);
+  assert.match(qr.link, /^upi:\/\/pay\?pa=haathfree\.demo%40demo&/);
+  assert.match(qr.link, /am=450\.00/);
+  assert.equal(qr.demo, true);
+  assert.match(lastToCustomer().text.kn, /₹450 ಪಾವತಿಸಬೇಕು/);
+
+  let r = say('delivered');
+  assert.equal(r.pending, 'confirm_paid');
+  r = say('haan');
+  assert.equal(order(), null);
+  assert.equal(rider().today.total, 264 + 42);
+});
+
+test('a different spoken amount is flagged, and the QR shows what is due', () => {
+  startShift();
+  P.getOrder(order().id).status = 'delivered';
+  rider().orderId = null;
+  P.offerNext('r1');
+  say('accept'); say('picked up'); say('reached');
+  const out = say('400 rupees cash');
+  assert.equal(out.effects.find((e) => e.type === 'qr').amount, 450);
+  assert.match(out.reply.en, /450 is due, you said ₹400/);
+});
+
+test('undo by voice puts the order back', () => {
+  startShift();
+  say('accept');
+  assert.equal(order().status, 'accepted');
+  const out = say('undo');
+  assert.equal(order().status, 'offered');
+  assert.match(out.reply.en, /Undone/);
+});
+
+test('SOS goes straight to ops; a bare "help" asks first', () => {
+  startShift();
+  say('accept');
+  let out = say('help');
+  assert.equal(out.pending, 'confirm_sos');
+  out = say('nahi');
+  assert.equal(P.snapshot('ops').alerts.length, 0);
+  out = say('accident ho gaya');
+  assert.equal(P.snapshot('ops').alerts[0].type, 'sos');
+  assert.ok(out.effects.some((e) => e.type === 'sos'));
+});
+
+test('wrong OTP is caught and the rider can retry', () => {
+  startShift();
+  say('accept'); say('order le liya'); say('pahunch gaya');
+  let out = say('OTP 1 2 3 4');
+  assert.match(out.reply.en, /Wrong OTP/);
+  out = say('OTP 4 5 2 1, delivered');
+  assert.equal(order(), null);
+});
+
+test('a correct OTP at the door completes the delivery', () => {
+  startShift();
+  say('accept'); say('order le liya'); say('gate pe hoon');
+  const out = say('OTP 4 5 2 1');
+  assert.equal(order(), null, 'delivered without a separate "delivered"');
+  assert.ok(out.effects.some((e) => e.type === 'delivered'));
+  assert.match(out.reply.en, /OTP is correct/);
+});
+
+test('replies follow the language the rider speaks', () => {
+  startShift();
+  const out = say('சரி எடுக்கிறேன்');
+  assert.equal(out.reply.lang, 'ta');
+  assert.match(out.reply.text, /பிரியாணி ஜங்ஷன்/);
+});
+
+test('unclear speech gets a retry, then an example', () => {
+  startShift();
+  say('accept');
+  const a = say('umm hello there');
+  assert.match(a.reply.en, /didn't get that/);
+  const b = say('what what');
+  assert.match(b.reply.en, /keep it short/);
+});
+
+test('taps saved and messages bridged are counted for the ops view', () => {
+  startShift();
+  say('accept');
+  say('order le liya');
+  say('customer ko bolo 10 minute');
+  const s = P.snapshot('ops').stats;
+  assert.ok(s.voiceActions >= 4);
+  assert.ok(s.tapsSaved >= 22);
+  assert.ok(s.bridged['hi>ta'] >= 3);
+});

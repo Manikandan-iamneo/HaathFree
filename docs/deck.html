@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HaathFree: pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Same design tokens as the app (generated in Lovable): night road, marigold, teal. */
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --background: oklch(0.17 0.012 255); --foreground: oklch(0.96 0.01 85); --card: oklch(0.22 0.014 255);
+    --primary: oklch(0.83 0.165 78); --primary-foreground: oklch(0.2 0.03 60); --secondary: oklch(0.28 0.016 255);
+    --muted-foreground: oklch(0.72 0.02 255); --accent: oklch(0.75 0.12 185); --border: oklch(0.32 0.016 255);
+    --success: oklch(0.74 0.16 150); --brand: oklch(0.62 0.2 32);
+    --road: radial-gradient(1200px 500px at 20% -10%, oklch(0.83 0.165 78 / 14%), transparent 60%), radial-gradient(900px 500px at 100% 0%, oklch(0.75 0.12 185 / 12%), transparent 60%);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #08090b; }
+  body { font-family: 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', system-ui, sans-serif; color: var(--foreground); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px; background: var(--road), var(--background); position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; }
+  .num { position: absolute; right: 40px; bottom: 26px; color: var(--muted-foreground); font-size: 14px; }
+  .brandmark { position: absolute; left: 72px; bottom: 26px; color: var(--muted-foreground); font-size: 14px; }
+  .brandmark b { color: var(--foreground); }
+  .kicker { color: var(--accent); font-weight: 600; letter-spacing: .3em; text-transform: uppercase; font-size: 13px; margin: 0 0 10px; }
+  h1, h2, h3, .big, .quote { font-family: 'Bricolage Grotesque', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Kannada', system-ui, sans-serif; }
+  h1 { font-size: 88px; line-height: 1; margin: 0 0 18px; font-weight: 800; letter-spacing: -0.025em; }
+  h1 span { color: var(--primary); }
+  h2 { font-size: 44px; line-height: 1.1; margin: 0 0 24px; font-weight: 700; letter-spacing: -0.015em; max-width: 1100px; }
+  h3 { font-size: 22px; margin: 0 0 8px; font-weight: 600; }
+  p, li { font-size: 20px; line-height: 1.5; color: oklch(0.9 0.01 85); }
+  ul { margin: 0; padding-left: 24px; }
+  li { margin: 6px 0; }
+  .muted { color: var(--muted-foreground); }
+  .lime { color: var(--primary); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; }
+  .card p, .card li { font-size: 17.5px; }
+  .big { font-size: 52px; font-weight: 700; color: var(--primary); line-height: 1; margin-bottom: 10px; }
+  .stat p { margin: 0; font-size: 16.5px; }
+  .src { font-size: 13px; color: var(--muted-foreground); margin-top: auto; padding-top: 14px; line-height: 1.45; }
+  table { width: 100%; border-collapse: collapse; font-size: 17px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted-foreground); font-size: 13px; font-weight: 500; }
+  td b { color: var(--primary); }
+  .flow td:nth-child(2) { color: var(--accent); }
+  .pill { display: inline-block; padding: 5px 12px; border-radius: 999px; background: var(--secondary); color: var(--foreground); font-weight: 500; font-size: 15px; margin: 0 6px 6px 0; }
+  .quote { font-size: 30px; line-height: 1.3; font-weight: 600; }
+  .title-slide { justify-content: center; }
+  .logo { display: none; }
+  .note { font-size: 15px; color: var(--primary); }
+</style>
+</head>
+<body>
+
+<section class="slide title-slide">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#fff"/><rect x="3" y="3" width="34" height="34" rx="6.5" fill="none" stroke="#0d6b3c" stroke-width="2"/><rect x="16" y="8.5" width="8" height="15" rx="4" fill="#0d6b3c"/><path d="M11.5 19.5a8.5 8.5 0 0 0 17 0M20 28v4" stroke="#0d6b3c" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></div>
+  <p class="kicker">Livelihoods and small business</p>
+  <h1>Haath<span>Free</span></h1>
+  <p class="quote">A voice mode for India's delivery riders.<br><span class="lime">Haath handle pe, nazar road pe.</span> <span class="muted">(Hands on the handle, eyes on the road.)</span></p>
+  <p class="muted" style="margin-top:20px">Riders run the whole delivery by speaking Hindi, Tamil or English. Customers get every update in their own language.</p>
+  <span class="brandmark">Working prototype. Runs with <b>docker compose up</b> and no API keys.</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">The problem</p>
+  <h2>Riders type and tap while riding, in a language their customer may not speak</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Every order is a stream of taps</h3>
+      <ul>
+        <li>Accept, reached store, picked up, chat, OTP, cash, delivered: each one done on a phone, often on a moving two-wheeler.</li>
+        <li>Riders even install unofficial "auto-accept" apps just to avoid tapping, which breaks platform rules.</li>
+        <li>10-minute delivery pressure makes it dangerous: 91 gig workers were in road accidents in Hyderabad alone in 2025 (to September).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>A language gap at every gate</h3>
+      <ul>
+        <li>Many riders are migrants. A Hindi-speaking rider in Bengaluru or Chennai often can't explain "the gate is closed" to a Kannada- or Tamil-speaking customer.</li>
+        <li>Chats are typed in broken English; calls fail; deliveries get delayed or fail.</li>
+        <li>It turns into public fights: Bengaluru's 2024 viral row over a Swiggy rider who didn't speak Kannada.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Sources: Deccan Chronicle (Hyderabad gig-worker accidents, 2025); Al Jazeera (10-minute delivery pressure, Jan 2026); Deccan Herald (Bengaluru language row, Sept 2024); listings of third-party auto-accept apps for Swiggy/Zomato/Blinkit.</p>
+  <span class="num">2</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Who it's for</p>
+  <h2>Three users, one voice layer</h2>
+  <div class="grid3">
+    <div class="card"><h3>Riders</h3><p>Over 1 crore gig workers in India (2024–25), heading to 2.35 crore by 2029–30. Most are not comfortable typing English on a phone, and all of them need their hands on the handlebar.</p></div>
+    <div class="card"><h3>Customers</h3><p>People who want updates in Tamil, Kannada, Hindi or English: elderly parents, families, anyone who reads their own language faster than "Ur order is at gate".</p></div>
+    <div class="card"><h3>Platforms</h3><p>Swiggy, Zomato/Blinkit, Zepto, Flipkart, Amazon, Rapido, Uber, Shadowfax… They lose money and reputation on every delayed handoff, failed delivery, language complaint and accident.</p></div>
+  </div>
+  <p class="src">Sources: NITI Aayog via PIB (Aug 2025): 1 crore+ gig workers in 2024–25, 2.35 crore by 2029–30. Swiggy FY26 results: 6.49 lakh average monthly transacting delivery partners.</p>
+  <span class="num">3</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">The solution: one core flow, done entirely by voice</p>
+  <h2>A whole delivery, spoken</h2>
+  <table class="flow">
+    <tr><th>Rider says (Hindi / Tamil / English)</th><th>HaathFree does</th></tr>
+    <tr><td>"Duty shuru", "டூட்டி ஸ்டார்ட்", "Go online"</td><td>Goes online; reads the new order aloud: store, distance, earning</td></tr>
+    <tr><td>"Haan, le lo", "சரி எடுக்கிறேன்"</td><td>Accepts; tells the customer, in their language, who is coming</td></tr>
+    <tr><td>"Restaurant pahunch gaya" → "Order le liya"</td><td>Updates status at the store and on pickup; customer informed</td></tr>
+    <tr><td>"Customer ko bolo 10 minute"</td><td>Customer reads "ரவி சுமார் 10 நிமிடத்தில் வந்துவிடுவார்" (Tamil)</td></tr>
+    <tr><td>"Gate pe hoon, gate band hai"</td><td>Two actions from one sentence: arrived + "gate closed, please tell security"</td></tr>
+    <tr><td>Customer says "கீழ வரேன்" or taps a reply</td><td>Rider hears "ग्राहक नीचे आ रहे हैं" ("The customer is coming down")</td></tr>
+    <tr><td>"OTP 4 5 2 1", "Chaar sau pachaas cash"</td><td>Checks the OTP, or shows a UPI QR for exactly ₹450 (any UPI app)</td></tr>
+    <tr><td>"Paisa mil gaya, delivered"</td><td>Delivers; reads earnings: "Aaj 7 order, ₹354"</td></tr>
+  </table>
+  <p class="src">Every reply is spoken back and the app listens again: hands-free. Undo by voice. "Accident" or "bachao" sends an SOS to ops.</p>
+  <span class="num">4</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">What makes it work</p>
+  <h2>Built for how India actually speaks</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Understands Indian speech, with no API key</h3>
+      <ul>
+        <li>Hindi, Tamil, English and mixes; Latin and native scripts; the way Chrome writes English loanwords ("डिलीवर्ड", "அக்செப்ட்").</li>
+        <li>Numbers the way people say them: <i>dhai sau</i> = 250, <i>saade teen sau</i> = 350, <i>நானூற்று ஐம்பது</i> = 450, <i>four fifty</i> = 450, <i>teesri manzil</i> = 3rd floor, <i>char paanch do ek</i> = OTP 4521.</li>
+        <li>Context: "ho gaya" means picked up at the store, delivered at the gate.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>"Translation by understanding"</h3>
+      <ul>
+        <li>We understand the intent and send a known, correct sentence in the listener's language (Tamil, Kannada, Hindi, English). No garbled machine translation reaches a customer.</li>
+        <li>Read-back for the rider: "Told the customer in Tamil: you've arrived and the gate is closed."</li>
+        <li>Free text still flows: on-device translation in Chrome, or Sarvam with a key.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Prototype: 25 automated tests (numbers, intents in four languages, the whole delivery end to end) all pass. Runs with <b>docker compose up</b> and zero npm dependencies.</p>
+  <span class="num">5</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Why now</p>
+  <h2>The world's biggest platforms just moved to rider voice. India hasn't.</h2>
+  <div class="grid2">
+    <div class="card">
+      <ul>
+        <li><b class="lime">Uber</b> started rolling out voice in its driver app in the US (17 Sept 2026): drivers and couriers ask for demand, message riders and report road conditions by speaking.</li>
+        <li><b class="lime">Grab</b> is testing live voice translation between drivers and passengers.</li>
+        <li><b class="lime">Zepto</b> translated its rider app screens into six Indian languages, but riders still tap and type.</li>
+        <li><b class="lime">Rapido</b> reads orders aloud to captains, but riders can't talk back.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li>Indian-language speech AI is finally good and cheap (Sarvam, Bhashini, AI4Bharat), and Chrome now ships on-device translation for Hindi, Tamil and Kannada.</li>
+        <li>Zomato already gives delivery partners Bluetooth helmets: the mic and speaker are on the rider's head.</li>
+        <li>Regulators are pushing rider safety (Labour Ministry advisory against "10-minute" promises; state gig-worker laws).</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Sources: Uber "Voice in the Driver app" (Sept 2026); Grab Inside Grab (live voice translation); afaqs (Zepto × Reverie); Digit (Rapido CTO interview); Chrome Translator API docs; OdishaTV (Bluetooth helmets for delivery partners).</p>
+  <span class="num">6</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Market</p>
+  <h2>Every delivery and every ride in India is a voice moment</h2>
+  <div class="grid4">
+    <div class="card stat"><div class="big">1 cr+</div><p>gig workers today, 2.35 crore by 2029–30</p></div>
+    <div class="card stat"><div class="big">7–8 M</div><p>quick-commerce orders a day (Blinkit, Zepto, Instamart)</p></div>
+    <div class="card stat"><div class="big">6.49 L</div><p>active delivery partners a month at Swiggy alone</p></div>
+    <div class="card stat"><div class="big">$13 B</div><p>quick-commerce GMV in FY26, up ~120%</p></div>
+  </div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card">
+      <h3>Revenue math (our estimates)</h3>
+      <ul>
+        <li>At ₹20 per active rider per month: Swiggy's riders alone ≈ <b class="lime">₹15.6 crore a year</b>.</li>
+        <li>All 1 crore gig workers ≈ <b class="lime">₹240 crore a year</b>; 2.35 crore by 2030 ≈ <b class="lime">₹564 crore a year</b>.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Why platforms pay</h3>
+      <ul>
+        <li>Saving just 10 seconds per order across ~11 M food and quick-commerce orders a day frees ≈ <b class="lime">30,000 rider-hours every day</b> (illustrative).</li>
+        <li>Fewer failed deliveries, support calls and language complaints; a safer, more loyal fleet.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="src">Sources: NITI Aayog via PIB; Datum Intelligence via Entrepreneur India (daily orders, Aug 2026); Swiggy FY26; Redseer/Google via Business Today (GMV). Revenue and time figures are our own arithmetic.</p>
+  <span class="num">7</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Business model</p>
+  <h2>B2B: a voice layer that plugs into every rider app</h2>
+  <div class="grid3">
+    <div class="card"><h3>Per-rider licence</h3><p>₹15–25 per active rider per month for hands-free control, the language bridge and cash QR. Priced so a platform recovers it from a few seconds saved per order.</p></div>
+    <div class="card"><h3>Usage add-ons</h3><p>Per-message or per-minute pricing for premium speech and free-text translation (Sarvam/Bhashini-backed), live call interpretation, and analytics for ops teams.</p></div>
+    <div class="card"><h3>Integration and expansion</h3><p>One-time integration per platform (SDK + turn API). Then ride-hailing captains, logistics (Shadowfax, Ekart, Delhivery), field technicians, and multilingual markets in Southeast Asia and Africa.</p></div>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <p style="margin:0"><b class="lime">Integration is one API call per utterance:</b> <code>POST /api/rider/turn {text, alternatives, lang}</code> returns structured actions (accept, status, message in the customer's language, show QR) plus a spoken reply. The platform keeps its own backend; we supply the voice brain.</p>
+  </div>
+  <span class="num">8</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Competition</p>
+  <h2>Others solve one piece. HaathFree runs the whole delivery.</h2>
+  <table>
+    <tr><th>Who</th><th>What they do</th><th>Gap HaathFree fills</th></tr>
+    <tr><td>Uber voice (US)</td><td>Voice for drivers: demand, messages, road reports</td><td>Not in India or Indian languages; no two-wheeler delivery flow</td></tr>
+    <tr><td>Grab (testing)</td><td>Live call translation driver ↔ passenger</td><td>Translation only; no app control</td></tr>
+    <tr><td>Convox AI (new, Nov 2026)</td><td>Interprets rider ↔ customer phone calls</td><td>Calls only; no status, OTP, cash or hands-free control</td></tr>
+    <tr><td>Rapido, Zepto</td><td>Read orders aloud; translated app screens</td><td>One-way or still tap-and-type</td></tr>
+    <tr><td>Auto-accept apps</td><td>Unofficial auto-accept of orders</td><td>Break platform rules; no customer communication</td></tr>
+  </table>
+  <p style="margin-top:18px"><b class="lime">Our edge:</b> hands-free control + a bilingual message bridge + voice cash QR + safety, in Indian languages, with a keyless core that works on a basic Android phone with Chrome.</p>
+  <span class="num">9</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Third-party dependencies, costs and risks</p>
+  <h2>We depend on almost nothing we can't replace</h2>
+  <table>
+    <tr><th>Dependency</th><th>Cost today</th><th>Risk</th><th>Mitigation</th></tr>
+    <tr><td>Browser speech recognition (Web Speech API, Chrome/Edge)</td><td>Free</td><td>Needs internet; Google could change terms; no Firefox support</td><td>Same turn API accepts Sarvam or Bhashini speech-to-text, or on-device AI4Bharat IndicConformer; typing and tap fallbacks always work</td></tr>
+    <tr><td>Browser voices (speechSynthesis)</td><td>Free</td><td>Desktop Chrome lacks Tamil and Kannada voices</td><td>Android has them; optional Sarvam text-to-speech (paid per character)</td></tr>
+    <tr><td>Our parser, templates and dialogue rules</td><td>Free (own code)</td><td>Coverage of new phrasings</td><td>Scored best-of-3 recogniser guesses; logs of unclear turns grow the lexicon</td></tr>
+    <tr><td>Free-text translation (Chrome on-device; Sarvam optional)</td><td>Free / paid per character</td><td>Chrome API is desktop-only today</td><td>Known messages never need it: they are templates in every language</td></tr>
+    <tr><td>UPI deep links + the platform's payment gateway</td><td>Free standard; gateway fees are the platform's</td><td>Payment confirmation depends on the gateway</td><td>We only create the request; the platform's gateway confirms</td></tr>
+    <tr><td>Hosting (Docker on any cloud)</td><td>≈ ₹1,500–3,000 a month for a pilot</td><td>Scale</td><td>Stateless turn API; scales horizontally</td></tr>
+  </table>
+  <span class="num">10</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Go-to-market</p>
+  <h2>Start where seconds and languages matter most</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Phase 1: pilot (0–3 months)</h3>
+      <ul>
+        <li>One quick-commerce or food platform, one multilingual city (Bengaluru), 200–500 riders.</li>
+        <li>Measure: taps saved, seconds per handoff, failed-delivery rate, support calls, language complaints, rider NPS.</li>
+        <li>Partner with rider communities and unions; safety is the message.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Phase 2: scale (3–18 months)</h3>
+      <ul>
+        <li>Roll out across the pilot platform's cities; add Bengali, Odia, Telugu and Marathi.</li>
+        <li>Second and third platforms: quick-commerce, ride-hailing (Rapido, Namma Yatri), logistics.</li>
+        <li>Bluetooth helmet button and wake word; WhatsApp channel for customers.</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:20px">Distribution advantage: platforms push it inside their own rider app, so <b class="lime">adoption is one update away</b>. Riders don't download anything new.</p>
+  <span class="num">11</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Impact we will measure</p>
+  <h2>Safer riders, faster handoffs, no language fights</h2>
+  <div class="grid4">
+    <div class="card stat"><div class="big">0</div><p>taps needed for a full delivery (all by voice, tap fallback kept)</p></div>
+    <div class="card stat"><div class="big">4</div><p>customer languages from day one: Tamil, Kannada, Hindi, English</p></div>
+    <div class="card stat"><div class="big">~120</div><p>taps and keystrokes saved across two demo deliveries (estimate per action)</p></div>
+    <div class="card stat"><div class="big">1 phrase</div><p>SOS by voice ("accident", "bachao") goes straight to ops</p></div>
+  </div>
+  <p style="margin-top:24px">For riders: earnings read out, no phone handling at 40 km/h, and the dignity of being understood. For customers: updates in their own language. For platforms: fewer failed deliveries, fewer support calls and a measurable safety story.</p>
+  <span class="num">12</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">Why us</p>
+  <h2>Built by someone who has done the deliveries</h2>
+  <p class="quote">"I'm a software engineer, and I've also worked part-time as a delivery rider. I've stopped at gates, unlocked my phone with one hand, and typed in English to a customer who spoke another language. HaathFree is the app I wanted on those shifts."</p>
+  <p class="muted" style="margin-top:22px">Solo builder.</p>
+  <span class="num">13</span>
+</section>
+
+<section class="slide">
+  <p class="kicker">The ask</p>
+  <h2>Pilot HaathFree with one platform, one city, 500 riders</h2>
+  <div class="grid2">
+    <div class="card"><h3>Try it now</h3><ul><li><b>docker compose up</b> → http://localhost:3000 (Chrome/Edge)</li><li>Rider and customer side by side; the ops dashboard at /ops</li><li>No API keys; every step also works by tap or typing</li></ul></div>
+    <div class="card"><h3>Next 30 days</h3><ul><li>Real-rider testing on Android in Bengaluru and Chennai</li><li>Bluetooth-helmet push-to-talk</li><li>Two more rider languages</li><li>Platform SDK and a pilot agreement</li></ul></div>
+  </div>
+  <p class="quote" style="margin-top:28px"><span class="lime">Haath handle pe, nazar road pe.</span></p>
+  <span class="num">14</span>
+</section>
+
+</body>
+</html>
