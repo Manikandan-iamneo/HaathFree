@@ -72,7 +72,7 @@ Status: ☐ not started · ◐ in progress · ☑ done
 | **M5** | Rider dialogue policy | `server/rider-policy.js` | Same words mean different things by state ("ho gaya" = picked up / delivered); confirmations only where risky; **undo** last action; repeat/help; guidance when a command doesn't fit the state | ☑ |
 | **M6** | Language bridge | `server/messages.js` | Every rider→customer and customer→rider message as templates in **ta / kn / hi / en**; rider replies in rider's language; English gloss for judges; free-text passthrough (+ optional translation) | ☑ |
 | **M7** | Voice cash collection (UPI QR) | `server/upi.js`, `public/vendor/qrcode.mjs` | Spoken amount → `upi://pay?...&am=450.00` → QR on rider screen; mismatch warning if the amount ≠ due; "paid" by voice or customer tap | ☑ |
-| **M8** | Rider app | `public/index.html`, `public/rider.html`, `public/rider.js`, `public/voice.js`, `public/app.css` | Phone-first UI (design generated in Lovable): task card, big mic, **hands-free loop** (read-out → listen), context hint chips, QR overlay, earnings, "taps saved" counter, typing/example fallback, mic/permission/network errors handled | ☑ |
+| **M8** | Rider app | `public/index.html`, `public/rider.html`, `public/rider.js`, `public/voice.js`, `public/app.css` | Phone-first UI: task card, big mic, **hands-free loop** (read-out → listen), context hint chips, QR overlay, earnings, "taps saved" counter, typing/example fallback, mic/permission/network errors handled | ☑ |
 | **M9** | Customer app | `public/customer.html`, `public/customer.js` | Live status timeline; rider messages in the customer's language (+ original), auto-read aloud; quick replies; voice reply in ta/kn/hi/en; UPI pay button; side-by-side with rider on desktop | ☑ |
 | **M10** | Ops dashboard (platform view) | `public/ops.html`, `public/ops.js` | KPIs (deliveries by voice, voice actions, taps saved, messages bridged by language pair), live feed, SOS/issue alerts with sound, riders table, reset demo | ☑ |
 | **M11** | Safety & reliability | across M4–M9 | SOS by voice ("help", "accident", "bachao"), issue reports (puncture, customer not responding), noise → re-prompt then tip, undo, no-speech/Firefox fallback, never sends a customer message it didn't understand without saying so | ☑ |
@@ -101,6 +101,6 @@ All people, stores and addresses are fictional; the mock platform uses no real b
 
 | When | Work |
 |---|---|
-| 28 Nov | ☑ M0–M16 done: server, three apps, tests passing, Docker verified, README, deck PDF, video script. ☑ UI: design generated in Lovable from a features-only brief and rebuilt in plain HTML/JS (Tailwind theme compiled to app.css); 25 tests |
+| 28 Nov | ☑ M0–M16 done: server, three apps, tests passing, Docker verified, README, deck PDF, video script. ☑ UI: plain HTML/JS with a Tailwind theme compiled to app.css; 25 tests |
 | 29 Nov | M8–M11 apps + polish; real-mic testing on laptop and Android; Docker; README |
 | 30 Nov (morning–evening) | Deck PDF, video recording, GitHub push, optional deploy, submit with hours to spare |

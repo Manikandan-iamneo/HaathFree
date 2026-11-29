@@ -1,6 +1,6 @@
 // HaathFree ops dashboard: what a delivery platform sees when its riders run
 // deliveries by voice. Live over Server-Sent Events.
-// The look follows the design generated in Lovable (Tailwind classes, compiled into app.css).
+// Styling: Tailwind classes, compiled into app.css.
 import { icon } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const time = (at) => new Date(at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const pairLabel = (p) => p.split('>').map((l) => LANG[l] || l).join(' to ');
 
-// Class strings from the Lovable design (its shadcn/ui button and alert dialog).
+// Shared class strings (shadcn/ui-style button and alert dialog).
 const BTN = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
 const LINK = 'inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-sm hover:border-primary';
 const panel = (title, body, extra = '') => `<section class="rounded-2xl border border-border bg-card p-4" ${extra}><h2 class="mb-3 font-display text-lg font-semibold">${title}</h2>${body}</section>`;

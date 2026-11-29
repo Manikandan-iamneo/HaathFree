@@ -1,8 +1,7 @@
 // HaathFree rider app. Hands-free loop: new orders and customer messages are
 // read aloud, then the app listens; every reply is spoken back. Tap the mic
 // once to start; tap again to finish talking or to interrupt.
-// The look follows the design generated in Lovable (Tailwind classes, compiled
-// into app.css); the voice, server and live updates are HaathFree's own.
+// Styling: Tailwind classes, compiled into app.css.
 import { listen, speak, stop as stopVoice, finishListening, canListen, translateOnDevice } from './voice.js';
 import { icon } from './icons.js';
 import qrcode from './vendor/qrcode.mjs';
@@ -100,7 +99,7 @@ function dropHints(o, lang) {
   return [need ? otp : done, call].filter(Boolean);
 }
 
-// Class strings from the Lovable design (its shadcn/ui button, switch and input).
+// Shared class strings (shadcn/ui-style button, switch and input).
 const BTN = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
 const B = {
   primary: `${BTN} bg-primary text-primary-foreground shadow hover:bg-primary/90 h-9 px-4 py-2`,

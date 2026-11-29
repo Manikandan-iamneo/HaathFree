@@ -1,6 +1,6 @@
 /*
- * HaathFree app.css source: the design tokens generated in Lovable (src/styles.css of the
- * Lovable project), compiled with Tailwind v4 against HaathFree's public/ files.
+ * HaathFree app.css source: the design tokens, compiled with Tailwind v4 against
+ * HaathFree's public/ files.
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
  * - Keep every @import in this top block, above @theme and the rest of the file. Install an
  *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the

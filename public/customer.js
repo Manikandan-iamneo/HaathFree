@@ -1,7 +1,7 @@
 // DemoEats customer app: the rider's updates arrive in the customer's own
 // language (Tamil, Kannada, Hindi or English). Replies by voice or a tap go
 // to the rider in the rider's language.
-// The look follows the design generated in Lovable (Tailwind classes, compiled into app.css).
+// Styling: Tailwind classes, compiled into app.css.
 import { listen, speak, stop as stopVoice, finishListening, canListen, translateOnDevice } from './voice.js';
 import { icon } from './icons.js';
 
@@ -76,7 +76,7 @@ const STEPS = {
   hi: ['स्वीकार', 'स्टोर', 'पिकअप', 'गेट', 'डिलीवर'], en: ['Accepted', 'Store', 'Picked up', 'Gate', 'Delivered'],
 };
 
-// Class strings from the Lovable design (its shadcn/ui button and input).
+// Shared class strings (shadcn/ui-style button and input).
 const BTN = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium cursor-pointer transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
 const MIC_IDLE = `${BTN} shadow h-9 w-9 shrink-0 bg-brand text-brand-foreground hover:bg-brand/90`;
 const MIC_ON = `${BTN} shadow h-9 w-9 shrink-0 animate-mic bg-destructive text-destructive-foreground`;
