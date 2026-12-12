@@ -252,3 +252,56 @@ test('"collected 450 cash" marks the order paid instead of showing the QR again'
   assert.ok(!out.effects.some((e) => e.type === 'qr'), 'no second QR');
 });
 
+
+test('false positives never act: "don\'t accept", "not reached", an accident on the road', () => {
+  startShift();
+  say("don't accept this order");
+  assert.equal(order().status, 'offered', 'not accepted');
+  say('accept nahi karna');
+  assert.equal(order()?.status ?? 'rejected', 'rejected', 'a Hindi "accept nahi" rejects');
+  P.offerNext('r1');
+  say('haan accept');
+  say("I haven't reached yet");
+  assert.equal(order().status, 'accepted');
+  let out = say('there was an accident on the road so I am late');
+  assert.equal(out.pending, 'confirm_sos', 'asks before raising an SOS');
+  assert.ok(!out.effects.some((e) => e.type === 'sos'));
+  out = say('no');
+  assert.ok(!out.effects.some((e) => e.type === 'sos'));
+  say('Restaurant pahunch gaya');
+  say('order le liya');
+  const n = order().messages.length;
+  say('tell the customer I will accept only cash');
+  assert.equal(lastToCustomer().key, 'free', 'sent as said, no QR, nothing accepted');
+  assert.equal(order().messages.length, n + 1);
+});
+
+test('a long message goes as said when it is translated, as a template when not', () => {
+  startShift();
+  say('haan accept');
+  say('order le liya');
+  const text = 'tell the customer I am stuck in traffic near silk board, will take 20 more minutes';
+  riderTurn('r1', understandRider(text, 'en'));
+  assert.equal(lastToCustomer().key, 'traffic', 'no translation: the template still helps');
+  const u = understandRider(text, 'en');
+  u.freeTranslation = { lang: 'ta', text: 'சில்க் போர்டு அருகே டிராஃபிக்கில் மாட்டிக்கொண்டேன்', provider: 'sarvam' };
+  riderTurn('r1', u);
+  assert.equal(lastToCustomer().key, 'free');
+  assert.equal(lastToCustomer().translatedBy, 'sarvam');
+  // The customer side works the same way.
+  const c = understandCustomer('I am not at home, my brother is coming to collect', 'en');
+  c.freeTranslation = { lang: 'hi', text: 'मैं घर पर नहीं हूं, मेरा भाई लेने आ रहा है', provider: 'sarvam' };
+  const sent = customerTurn(order(), c);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].key, 'free', 'not "I\'m coming down"');
+});
+
+test('"time lagega" on the road is a delay for the customer, not "food not ready"', () => {
+  startShift();
+  say('haan accept');
+  say('order le liya');
+  const out = say('thoda time lagega');
+  assert.equal(out.pending, 'minutes');
+  say('10');
+  assert.equal(lastToCustomer().key, 'eta');
+});

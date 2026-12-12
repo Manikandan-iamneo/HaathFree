@@ -115,9 +115,11 @@ const routes = {
     const u = pickBest(candidates(b), understandRider, r.lang);
     // "Tell the customer <words we have no template for>": translate the words first.
     const o = currentOrder();
-    if (o && u.marker && u.freeText && u.slots.minutes == null && u.intents.every((k) => k === 'yes' || k === 'no')) {
+    if (o && u.marker && u.freeText && (u.freeWanted || (!u.postIntents.length && u.slots.minutes == null))) {
       u.freeTranslation = await translateFree(u.freeText, u.lang, o.customerLang);
     }
+    // Same language on both sides: the words need no translation to go as said.
+    if (o) u.sameLang = u.lang === o.customerLang;
     const out = riderTurn(RIDER, u);
     json(res, 200, { ...out, snapshot: P.snapshot('rider', RIDER) });
   },
@@ -143,7 +145,8 @@ const routes = {
     }
     const lang = ['ta', 'kn', 'hi', 'en'].includes(b.lang) ? b.lang : o.customerLang;
     const u = pickBest(candidates(b), understandCustomer, lang);
-    if (!u.intents.some((k) => CUSTOMER_KEYS.has(k)) && u.text.trim()) {
+    u.sameLang = u.lang === P.getRider(RIDER).lang;
+    if ((u.freeWanted || !u.intents.some((k) => CUSTOMER_KEYS.has(k))) && u.text.trim() && !u.sameLang) {
       u.freeTranslation = await translateFree(u.text.trim().slice(0, 300), u.lang, P.getRider(RIDER).lang);
     }
     json(res, 200, { heard: u.text, intents: u.intents, sent: customerTurn(o, u) });

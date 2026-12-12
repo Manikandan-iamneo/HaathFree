@@ -232,7 +232,7 @@ export const RIDER_INTENTS = {
       'ஆர்டர் எடுத்துட்டேன்', 'எடுத்துட்டேன்', 'பிக்கப் பண்ணிட்டேன்', 'பிக் அப் பண்ணிட்டேன்', 'கிளம்பிட்டேன்', 'கிளம்புறேன்', 'ஆர்டர் வாங்கிட்டேன்', 'வாங்கிட்டேன்',
       'खाना मिल गया', 'खाना ले लिया',
       'picked up', 'picked it up', 'picked up the order', 'got the order', 'leaving now', 'heading out',
-      'i have the food', 'have the food', 'got the food', 'i have the order', 'collected the order', 'collected the food', 'food picked up'],
+      'i have the food', 'have the food', 'got the food', 'i have the order', 'collected the order', 'collected the food', 'collected the parcel', 'collected the package', 'got the parcel', 'have the parcel', 'food picked up'],
     words: ['pickup', 'picked', 'पिकअप', 'பிக்கப்', 'எடுத்துட்டேன்', 'கிளம்பிட்டேன்'],
   },
   on_the_way: {
@@ -272,7 +272,8 @@ export const RIDER_INTENTS = {
     weak: ['security', 'सिक्योरिटी', 'செக்யூரிட்டி', 'guard', 'गार्ड', 'watchman', 'वॉचमैन', 'வாட்ச்மேன்'],
   },
   cant_find: {
-    phrases: ['address nahi mil raha', 'address nahi mila', 'ghar nahi mil raha', 'location nahi mil rahi', 'location galat hai', 'galat location', 'can not find', 'cannot find', "can't find", 'cant find', 'address not found', 'wrong location', 'location is wrong', 'unable to find',
+    phrases: ['address nahi mil raha', 'address nahi mila', 'ghar nahi mil raha', 'location nahi mil rahi', 'location galat hai', 'galat location', 'can not find', 'cannot find', "can't find", 'cant find', 'address not found', 'wrong location', 'location is wrong', 'unable to find', "can't find the place", "can't find the house", 'wrong address', 'galat address', 'address galat hai', 'jagah nahi mil rahi', 'jagah nahi mil raha', 'raasta nahi mil raha', 'rasta nahi mil raha',
+      'जगह नहीं मिल रही', 'जगह नहीं मिल रहा', 'रास्ता नहीं मिल रहा', 'गलत एड्रेस', 'गलत पता', 'एड्रेस गलत है', 'அட்ரஸ் தப்பு', 'இடம் தெரியல', 'இடம் கிடைக்கல',
       'एड्रेस नहीं मिल रहा', 'पता नहीं मिल रहा', 'घर नहीं मिल रहा', 'लोकेशन नहीं मिल रही', 'लोकेशन गलत है', 'गलत लोकेशन',
       'அட்ரஸ் கிடைக்கல', 'வீடு கிடைக்கல', 'வீடு தெரியல', 'லொகேஷன் தப்பு', 'அட்ரஸ் தெரியல'],
     weak: ['landmark', 'लैंडमार्क', 'லேண்ட்மார்க்'],
@@ -300,13 +301,13 @@ export const RIDER_INTENTS = {
     phrases: ['paisa mil gaya', 'paise mil gaye', 'cash mil gaya', 'payment mil gaya', 'payment ho gaya', 'payment aa gaya', 'upi aa gaya', 'paisa aa gaya', 'paid ho gaya', 'payment received', 'payment done', 'got the cash', 'got the money', 'cash received', 'money received', 'customer paid', 'collected cash', 'cash collected', 'collected the cash', 'collected the money', 'received cash', 'received the cash',
       'पैसा मिल गया', 'पैसे मिल गए', 'कैश मिल गया', 'पेमेंट मिल गया', 'पेमेंट हो गया', 'पेमेंट आ गया', 'पैसा आ गया',
       'பணம் வந்துடுச்சு', 'பணம் வந்துருச்சு', 'பணம் கிடைச்சுது', 'காசு வாங்கிட்டேன்', 'கேஷ் வாங்கிட்டேன்', 'பேமெண்ட் ஆயிடுச்சு', 'பேமெண்ட் வந்துடுச்சு'],
-    words: ['paid', 'collected', 'पेड', 'பேய்டு'],
+    words: ['paid', 'पेड', 'பேய்டு'],
   },
   delivered: {
-    phrases: ['deliver ho gaya', 'deliver kar diya', 'delivery ho gaya', 'delivery ho gayi', 'order de diya', 'de diya', 'de diye', 'handover kar diya', 'hand over kar diya', 'order delivered', 'delivered the order', 'handed over', 'order complete', 'mark delivered', 'mark as delivered',
+    phrases: ['deliver ho gaya', 'deliver kar diya', 'delivery ho gaya', 'delivery ho gayi', 'order de diya', 'de diya', 'de diye', 'handover kar diya', 'hand over kar diya', 'order delivered', 'delivered the order', 'handed over', 'order complete', 'order completed', 'delivery complete', 'delivery completed', 'completed the order', 'mark complete', 'mark as complete', 'complete ho gaya', 'complete kar diya', 'ऑर्डर कंप्लीट', 'कंप्लीट हो गया', 'कंप्लीट कर दिया', 'ஆர்டர் கம்ப்ளீட்', 'கம்ப்ளீட் பண்ணிட்டேன்', 'கம்ப்ளீட் ஆயிடுச்சு', 'mark delivered', 'mark as delivered',
       'डिलीवर हो गया', 'डिलीवर कर दिया', 'डिलीवरी हो गई', 'डिलीवरी हो गया', 'ऑर्डर दे दिया', 'दे दिया', 'दे दिए', 'हैंडओवर कर दिया',
       'டெலிவர் பண்ணிட்டேன்', 'டெலிவரி பண்ணிட்டேன்', 'டெலிவரி ஆச்சு', 'டெலிவரி ஆயிடுச்சு', 'டெலிவர் ஆயிடுச்சு', 'கொடுத்துட்டேன்', 'குடுத்துட்டேன்', 'ஆர்டர் கொடுத்துட்டேன்'],
-    words: ['delivered', 'डिलीवर्ड', 'டெலிவர்டு', 'டெலிவர்ட்', 'complete', 'completed', 'कंप्लीट', 'கம்ப்ளீட்'],
+    words: ['delivered', 'डिलीवर्ड', 'டெலிவர்டு', 'டெலிவர்ட்', 'completed'],
   },
   earnings: {
     phrases: ['aaj kitna kamaya', 'kitna kamaya', 'kitni kamai', 'aaj ki kamai', 'kitne order hue', 'kitne order', 'how much did i earn', 'how much did i make', 'how much have i earned', 'how much have i made', 'my earnings', "today's earnings", 'how many orders',
@@ -316,7 +317,11 @@ export const RIDER_INTENTS = {
   sos: {
     phrases: ['help me', 'madad karo', 'emergency hai', 'accident ho gaya', 'accident hua', 'i need help', 'i had an accident', 'call ambulance', 'call an ambulance',
       'मदद करो', 'इमरजेंसी है', 'एक्सीडेंट हो गया', 'एक्सीडेंट हुआ', 'உதவி வேணும்', 'ஆக்சிடென்ட் ஆயிடுச்சு'],
-    words: ['sos', 'एसओएस', 'எஸ்ஓஎஸ்', 'emergency', 'इमरजेंसी', 'எமர்ஜென்சி', 'accident', 'एक्सीडेंट', 'ஆக்சிடென்ட்', 'ஆக்ஸிடென்ட்', 'ambulance', 'एंबुलेंस', 'ஆம்புலன்ஸ்', 'bachao', 'bachaao', 'बचाओ', 'காப்பாத்துங்க', 'காப்பாற்றுங்கள்'],
+    words: ['sos', 'एसओएस', 'எஸ்ஓஎஸ்', 'bachao', 'bachaao', 'बचाओ', 'காப்பாத்துங்க', 'காப்பாற்றுங்கள்'],
+  },
+  // These words can describe something else ("there was an accident on the road"), so they ask first.
+  sos_check: {
+    words: ['emergency', 'इमरजेंसी', 'எமர்ஜென்சி', 'accident', 'एक्सीडेंट', 'ஆக்சிடென்ட்', 'ஆக்ஸிடென்ட்', 'ambulance', 'एंबुलेंस', 'ஆம்புலன்ஸ்'],
   },
   help: {
     words: ['help', 'हेल्प', 'ஹெல்ப்', 'madad', 'मदद', 'உதவி'],
@@ -327,7 +332,7 @@ export const RIDER_INTENTS = {
     words: ['puncture', 'पंक्चर', 'பஞ்சர்', 'breakdown', 'ब्रेकडाउन'],
   },
   issue_no_response: {
-    phrases: ['customer phone nahi utha raha', 'phone nahi utha raha', 'customer nahi aa raha', 'koi jawab nahi', 'jawab nahi de raha', 'customer not responding', 'customer is not responding', 'not picking up', 'no response', 'customer not answering',
+    phrases: ['customer phone nahi utha raha', 'phone nahi utha raha', 'customer nahi aa raha', 'koi jawab nahi', 'jawab nahi de raha', 'customer not responding', 'customer is not responding', 'not picking up', 'not picking my call', 'not picking the call', 'not picking', 'not answering', 'not responding', 'not lifting', 'no answer', 'no response', 'customer not answering', 'switched off',
       'कस्टमर फोन नहीं उठा रहा', 'फोन नहीं उठा रहा', 'कस्टमर नहीं आ रहा', 'कोई जवाब नहीं', 'जवाब नहीं दे रहा', 'கஸ்டமர் போன் எடுக்கல', 'போன் எடுக்கல', 'கஸ்டமர் வரல', 'பதில் இல்ல'],
   },
   undo: {

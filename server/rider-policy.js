@@ -55,7 +55,10 @@ export function riderTurn(riderId, u) {
   const s = session(riderId);
   const lang = ['hi', 'ta', 'en'].includes(u.lang) ? u.lang : r.lang;
   const spoken = { lang, text: u.text }; // kept with each message so the customer can see the original words
-  const I = u.intents;
+  // "Tell the customer <words>": send the words themselves when no template fits,
+  // or when they say more than a template can and a translation is ready (or none is needed).
+  const sendWords = Boolean(u.marker && u.freeText && ((u.freeWanted && (u.freeTranslation || u.sameLang)) || (!(u.postIntents || []).length && u.slots.minutes == null)));
+  const I = sendWords ? (u.preIntents || []) : u.intents;
   const has = (k) => I.includes(k);
   const says = [];
   const effects = [];
@@ -146,7 +149,7 @@ export function riderTurn(riderId, u) {
     const p = s.pending;
     s.pending = null;
     if (p.kind === 'confirm_sos') {
-      if (has('yes') || has('sos')) return doSos();
+      if (has('yes') || has('sos') || has('sos_check')) return doSos();
       if (has('no')) { say('cancelled'); return finish(); }
     }
     if (p.kind === 'confirm_paid' && o) {
@@ -176,8 +179,9 @@ export function riderTurn(riderId, u) {
 
   // ---------------------------------------------------------- 2. safety and meta
   if (has('sos')) return doSos();
-  const specific = I.filter((k) => !['help', 'yes', 'no', 'done', 'repeat'].includes(k));
-  if (has('help') && !specific.length) {
+  const specific = I.filter((k) => !['help', 'yes', 'no', 'done', 'repeat', 'sos_check'].includes(k));
+  // "Accident", "emergency": ask before raising an alarm, unless the rider is busy with something else.
+  if ((has('help') || has('sos_check')) && !specific.length && !sendWords) {
     s.pending = { kind: 'confirm_sos' };
     say('sos_confirm');
     return finish();
@@ -307,7 +311,11 @@ export function riderTurn(riderId, u) {
         if (st === 'at_pickup') { pickUp(); handled = true; } else if (st === 'at_drop') return tryDeliver();
         break;
       case 'not_ready':
-        tell('not_ready', { n: u.slots.minutes });
+        // "Time lagega" on the road is a delay for the customer, not the kitchen.
+        if (st === 'picked_up' || st === 'at_drop') {
+          if (u.slots.minutes) tell('eta', { n: u.slots.minutes });
+          else { s.pending = { kind: 'minutes', key: 'eta' }; say('ask_minutes'); }
+        } else tell('not_ready', { n: u.slots.minutes });
         handled = true;
         break;
       case 'eta':
@@ -333,6 +341,7 @@ export function riderTurn(riderId, u) {
         handled = true;
         break;
       case 'call_customer':
+        if (has('issue_no_response')) break;
         P.sendToCustomer(o, 'calling', {}, spoken);
         count('call');
         effects.push({ type: 'call', name: P.varsOf(o).customer });
@@ -394,15 +403,15 @@ export function riderTurn(riderId, u) {
     }
   }
 
-  // "Customer ko bolo 10 minute" / "customer ko bolo main blue shirt mein hoon".
-  if (!handled && u.marker) {
-    if (u.slots.minutes) { tell('eta', { n: u.slots.minutes }); handled = true; }
-    else if (u.freeText) {
-      P.sendFreeToCustomer(o, u.freeText, lang, u.freeTranslation);
-      told.push(['free', {}]);
-      count('message');
-      handled = true;
-    }
+  // "Customer ko bolo main blue shirt mein hoon" / "customer ko bolo 10 minute".
+  if (sendWords) {
+    P.sendFreeToCustomer(o, u.freeText, lang, u.freeTranslation);
+    told.push(['free', {}]);
+    count('message');
+    handled = true;
+  } else if (!handled && u.marker && u.slots.minutes) {
+    tell('eta', { n: u.slots.minutes });
+    handled = true;
   }
   // A bare OTP at the door: "4 5 2 1".
   if (!handled && !I.length && o.otpRequired && !o.otpVerified && ['picked_up', 'at_drop'].includes(o.status) && u.slots.otpLoose) {
@@ -434,6 +443,8 @@ export const CUSTOMER_KEYS = new Set(['coming_down', 'wait', 'leave_security', '
 
 export function customerTurn(o, u) {
   const sent = [];
+  // More than a quick reply can say, and translated (or the same language): send the customer's own words.
+  if (u.freeWanted && (u.freeTranslation || u.sameLang)) return [P.sendFreeToRider(o, u.text.trim().slice(0, 300), u.lang, u.freeTranslation)];
   for (const it of u.intents) {
     if (!CUSTOMER_KEYS.has(it)) continue;
     const said = { lang: u.lang, text: u.text };

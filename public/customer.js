@@ -22,7 +22,7 @@ const UI = {
     address: 'டெலிவரி முகவரி', rider: 'உங்கள் ரைடர்', otp: 'டெலிவரி OTP', tellRider: 'உங்கள் ரைடரிடம் சொல்லுங்கள்', messages: 'செய்திகள்', noMessages: 'இன்னும் செய்திகள் இல்லை',
     listen: 'கேளுங்கள்', translate: 'மொழிபெயர்', translating: 'மொழிபெயர்க்கிறது…', cantTranslate: 'இதை மொழிபெயர்க்க முடியவில்லை. ரைடரின் சொந்த வார்த்தைகள்.', noTranslate: 'மொழிபெயர்ப்புக்கு கணினியில் Chrome அல்லது Sarvam key வேண்டும்',
     you: 'நீங்கள்', more: 'மேலும் பதில்கள்', fewer: 'குறைவான பதில்கள்', floor: 'மாடி…', whichFloor: 'எந்த மாடி?', ground: 'தரை', typeMsg: 'செய்தியைத் தட்டச்சு செய்யுங்கள்', send: 'அனுப்பு', speak: 'பேசு', listening: 'கேட்கிறோம்…',
-    speaks: (l) => `${l} பேசுவார்`, saidIn: (l) => `${({ 'தமிழ்': 'தமிழில்', 'கன்னடம்': 'கன்னடத்தில்', 'ஹிந்தி': 'ஹிந்தியில்', 'ஆங்கிலம்': 'ஆங்கிலத்தில்' })[l] || l} சொன்னது`, pay: (a) => `UPI மூலம் ₹${a} செலுத்து (டெமோ)`,
+    speaks: (l) => `${l} பேசுவார்`, pay: (a) => `UPI மூலம் ₹${a} செலுத்து (டெமோ)`,
     hint: 'தமிழில் பேசுங்கள் அல்லது ஒரு பதிலைத் தட்டுங்கள். உங்கள் ரைடருக்கு அவரது மொழியில் சென்றடையும்.',
     q: { coming_down: 'கீழே வருகிறேன்', wait: '2 நிமிடம் காத்திருங்கள்', leave_security: 'செக்யூரிட்டியிடம் கொடுங்கள்', leave_door: 'வாசலில் வையுங்கள்', call_me: 'எனக்கு கால் பண்ணுங்கள்', come_in: 'உள்ளே வாருங்கள்', thanks: 'நன்றி', paid: 'பணம் செலுத்திவிட்டேன்' },
     waitN: (n) => `${n} நிமிடம் காத்திருங்கள்`, floorN: (n) => (n === 0 ? 'கிரவுண்ட் ஃப்ளோர்' : `${n}வது மாடி`), flat: (f) => `ஃப்ளாட் ${f}`,
@@ -33,7 +33,7 @@ const UI = {
     address: 'ಡೆಲಿವರಿ ವಿಳಾಸ', rider: 'ನಿಮ್ಮ ರೈಡರ್', otp: 'ಡೆಲಿವರಿ OTP', tellRider: 'ನಿಮ್ಮ ರೈಡರ್‌ಗೆ ತಿಳಿಸಿ', messages: 'ಸಂದೇಶಗಳು', noMessages: 'ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ',
     listen: 'ಕೇಳಿ', translate: 'ಅನುವಾದಿಸಿ', translating: 'ಅನುವಾದಿಸುತ್ತಿದೆ…', cantTranslate: 'ಇದನ್ನು ಅನುವಾದಿಸಲಾಗಲಿಲ್ಲ. ರೈಡರ್ ಅವರ ಸ್ವಂತ ಮಾತುಗಳು.', noTranslate: 'ಅನುವಾದಕ್ಕೆ ಕಂಪ್ಯೂಟರ್‌ನ Chrome ಅಥವಾ Sarvam key ಬೇಕು',
     you: 'ನೀವು', more: 'ಇನ್ನಷ್ಟು ಉತ್ತರಗಳು', fewer: 'ಕಡಿಮೆ ಉತ್ತರಗಳು', floor: 'ಮಹಡಿ…', whichFloor: 'ಯಾವ ಮಹಡಿ?', ground: 'ನೆಲ', typeMsg: 'ಸಂದೇಶ ಟೈಪ್ ಮಾಡಿ', send: 'ಕಳುಹಿಸಿ', speak: 'ಮಾತನಾಡಿ', listening: 'ಕೇಳುತ್ತಿದ್ದೇವೆ…',
-    speaks: (l) => `${l} ಮಾತನಾಡುತ್ತಾರೆ`, saidIn: (l) => `${({ 'ತಮಿಳು': 'ತಮಿಳಿನಲ್ಲಿ', 'ಕನ್ನಡ': 'ಕನ್ನಡದಲ್ಲಿ', 'ಹಿಂದಿ': 'ಹಿಂದಿಯಲ್ಲಿ', 'ಇಂಗ್ಲಿಷ್': 'ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ' })[l] || l} ಹೇಳಿದ್ದು`, pay: (a) => `UPI ಮೂಲಕ ₹${a} ಪಾವತಿಸಿ (ಡೆಮೊ)`,
+    speaks: (l) => `${l} ಮಾತನಾಡುತ್ತಾರೆ`, pay: (a) => `UPI ಮೂಲಕ ₹${a} ಪಾವತಿಸಿ (ಡೆಮೊ)`,
     hint: 'ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡಿ ಅಥವಾ ಉತ್ತರವನ್ನು ಒತ್ತಿ. ನಿಮ್ಮ ರೈಡರ್‌ಗೆ ಅವರ ಭಾಷೆಯಲ್ಲೇ ತಲುಪುತ್ತದೆ.',
     q: { coming_down: 'ಕೆಳಗೆ ಬರ್ತೀನಿ', wait: '2 ನಿಮಿಷ ಕಾಯಿರಿ', leave_security: 'ಸೆಕ್ಯೂರಿಟಿಗೆ ಕೊಡಿ', leave_door: 'ಬಾಗಿಲ ಬಳಿ ಇಡಿ', call_me: 'ನನಗೆ ಕಾಲ್ ಮಾಡಿ', come_in: 'ಒಳಗೆ ಬನ್ನಿ', thanks: 'ಧನ್ಯವಾದ', paid: 'ಪಾವತಿಸಿದ್ದೇನೆ' },
     waitN: (n) => `${n} ನಿಮಿಷ ಕಾಯಿರಿ`, floorN: (n) => (n === 0 ? 'ಗ್ರೌಂಡ್ ಫ್ಲೋರ್' : `${n}ನೇ ಮಹಡಿ`), flat: (f) => `ಫ್ಲ್ಯಾಟ್ ${f}`,
@@ -44,7 +44,7 @@ const UI = {
     address: 'डिलीवरी पता', rider: 'आपका राइडर', otp: 'डिलीवरी OTP', tellRider: 'अपने राइडर को बताएं', messages: 'संदेश', noMessages: 'अभी कोई संदेश नहीं',
     listen: 'सुनें', translate: 'अनुवाद करें', translating: 'अनुवाद हो रहा है…', cantTranslate: 'इसका अनुवाद नहीं हो सका। राइडर के अपने शब्द।', noTranslate: 'अनुवाद के लिए कंप्यूटर पर Chrome या Sarvam key चाहिए',
     you: 'आप', more: 'और जवाब', fewer: 'कम जवाब', floor: 'मंज़िल…', whichFloor: 'कौन सी मंज़िल?', ground: 'ग्राउंड', typeMsg: 'संदेश लिखें', send: 'भेजें', speak: 'बोलें', listening: 'सुन रहे हैं…',
-    speaks: (l) => `${l} बोलते हैं`, saidIn: (l) => `${l} में कहा`, pay: (a) => `UPI से ₹${a} भरें (डेमो)`,
+    speaks: (l) => `${l} बोलते हैं`, pay: (a) => `UPI से ₹${a} भरें (डेमो)`,
     hint: 'हिंदी में बोलें या कोई जवाब चुनें। आपके राइडर को उनकी अपनी भाषा में मिलेगा।',
     q: { coming_down: 'नीचे आ रहा हूं', wait: '2 मिनट रुकिए', leave_security: 'सिक्योरिटी को दे दीजिए', leave_door: 'दरवाजे पर रख दीजिए', call_me: 'मुझे कॉल कीजिए', come_in: 'अंदर आ जाइए', thanks: 'धन्यवाद', paid: 'पेमेंट कर दिया' },
     waitN: (n) => `${n} मिनट रुकिए`, floorN: (n) => (n === 0 ? 'ग्राउंड फ्लोर' : `फ्लोर ${n}`), flat: (f) => `फ्लैट ${f}`,
@@ -55,7 +55,7 @@ const UI = {
     address: 'Delivery address', rider: 'Your rider', otp: 'Delivery OTP', tellRider: 'Tell your rider', messages: 'Messages', noMessages: 'No messages yet',
     listen: 'Listen', translate: 'Translate', translating: 'Translating…', cantTranslate: "Couldn't translate this. Showing the rider's own words.", noTranslate: 'Translation needs desktop Chrome or a Sarvam key',
     you: 'You', more: 'More replies', fewer: 'Fewer replies', floor: 'Floor…', whichFloor: 'Which floor?', ground: 'Ground', typeMsg: 'Type a message', send: 'Send', speak: 'Speak', listening: 'Listening…',
-    speaks: (l) => `Speaks ${l}`, saidIn: (l) => `Said in ${l}`, pay: (a) => `Pay ₹${a} by UPI (demo)`,
+    speaks: (l) => `Speaks ${l}`, pay: (a) => `Pay ₹${a} by UPI (demo)`,
     hint: 'Speak in English or tap a reply. Your rider gets it in their own language.',
     q: { coming_down: "I'm coming down", wait: 'Wait 2 minutes', leave_security: 'Leave it with security', leave_door: 'Leave it at the door', call_me: 'Call me', come_in: 'Come in', thanks: 'Thank you', paid: "I've paid" },
     waitN: (n) => `Wait ${n} minutes`, floorN: (n) => (n === 0 ? 'Ground floor' : `Floor ${n}`), flat: (f) => `flat ${f}`,
@@ -231,13 +231,10 @@ function renderMessages(o) {
     const tr = free ? (state.translations.get(`${m.id}:${state.lang}`) || (m.free.lang !== state.lang ? m.text?.[state.lang] : null) || null) : null;
     const text = free ? (tr || m.free.text) : (m.text[state.lang] || m.text.en);
     const from = free ? m.free.lang : (m.said?.lang || o.riderLang || state.snap.rider.lang);
-    const original = free ? (tr ? m.free.text : '') : (m.said?.text || '');
     li.className = `mr-6 rounded-2xl rounded-bl-sm px-3 py-2 text-sm ${m.key === 'cash_due' ? 'border-2 border-brand bg-paper' : 'bg-paper-muted'}`;
     li.innerHTML = `<p class="font-medium"></p>${free && !tr ? `<p class="mt-1 text-[11px] text-paper-muted-foreground">${esc(L.cantTranslate)}</p>` : ''}${state.notes.has(m.id) ? `<p class="mt-1 text-[11px] text-paper-muted-foreground">${esc(L.noTranslate)}</p>` : ''}
-      <div class="mt-1.5 flex items-center gap-3 text-[11px] text-paper-muted-foreground"><span></span></div>
       <div class="mt-1 flex gap-3 text-xs font-medium text-brand"><button type="button" class="flex items-center gap-1 hover:underline" data-act="listen">${icon('Volume2', 'size-3.5')}${esc(L.listen)}</button>${free && !tr ? `<button type="button" class="flex items-center gap-1 hover:underline" data-act="translate">${icon('Languages', 'size-3.5')}${esc(L.translate)}</button>` : ''}</div>`;
     li.querySelector('p').textContent = text;
-    li.querySelector('div span').textContent = `${L.saidIn(LN[state.lang][from] || from)}${original ? ` · “${original}”` : ''}`;
     li.querySelector('[data-act=listen]').onclick = () => { state.activated = true; speak({ lang: free && !tr ? from : state.lang, text, en: m.text?.en || text }); };
     li.querySelector('[data-act=translate]')?.addEventListener('click', (e) => translateFree(m, e.currentTarget));
     box.append(li);

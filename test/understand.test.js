@@ -130,3 +130,62 @@ test('everyday phrasings a new user tries', () => {
   assert.equal(c.freeText, 'मैं नीली शर्ट में हूं');
 });
 
+
+test('false positives: negations, filler sounds and look-alike words do nothing', () => {
+  const none = (s, ...bad) => { const got = understandRider(s, 'en').intents; for (const k of bad) assert.ok(!got.includes(k), `${s} → ${got}`); };
+  none("don't accept this order", 'accept', 'yes');
+  none('I can\'t accept this order', 'accept');
+  none('accept mat karo', 'accept');
+  none('ruko na', 'no');
+  none('hmm let me think', 'yes');
+  none("I haven't reached yet", 'arrived');
+  none('पहुंचा नहीं हूं', 'arrived');
+  none('order not picked up yet', 'picked_up');
+  none('not delivered yet', 'delivered');
+  none('what is the complete address', 'delivered');
+  none('customer has not paid', 'paid');
+  none('I collected the parcel', 'paid');
+  none("don't call the customer", 'call_customer');
+  none('no traffic today', 'traffic');
+  // The real thing still works.
+  assert.deepEqual(understandRider('na', 'hi').intents, ['no']);
+  assert.ok(understandRider('haan ji', 'hi').intents.includes('yes'));
+  assert.ok(understandRider('collected 450 cash', 'en').intents.includes('paid'));
+  assert.ok(understandRider('order completed', 'en').intents.includes('delivered'));
+  assert.ok(understandRider('not ready, 10 minutes', 'en').intents.includes('not_ready'), 'a phrase with "not" in it is not negated');
+  // "Accident" may be about the road: it asks first. "SOS" and "bachao" don't.
+  assert.deepEqual(understandRider('there was an accident on the road so I am late', 'en').intents, ['sos_check']);
+  assert.ok(understandRider('bachao', 'hi').intents.includes('sos'));
+  // Customers too.
+  for (const s of ['I am not coming down', "don't wait for me", "don't call me", 'I have not paid yet']) assert.deepEqual(understandCustomer(s, 'en').intents, [], s);
+});
+
+test('after "tell the customer", only messages count, and long messages go as said', () => {
+  let u = understandRider('tell the customer I will accept only cash', 'en');
+  assert.deepEqual(u.intents, []);
+  u = understandRider('tell the customer there was an accident on the road', 'en');
+  assert.deepEqual(u.intents, []);
+  u = understandRider('tell the customer I am stuck in traffic near silk board, will take 20 more minutes', 'en');
+  assert.equal(u.freeWanted, true);
+  for (const s of ['tell the customer 10 minutes', 'customer ko bolo main raste mein hoon', 'கஸ்டமர் கிட்ட சொல்லு வழியில இருக்கேன்', 'tell the customer the gate is closed']) {
+    assert.equal(understandRider(s, 'en').freeWanted, false, s);
+  }
+  assert.equal(understandCustomer('I am not at home, my brother is coming to collect', 'en').freeWanted, true);
+  assert.equal(understandCustomer('please wait 5 minutes, coming', 'en').freeWanted, false);
+});
+
+test('questions are not commands, and short-only words need a short sentence', () => {
+  assert.deepEqual(understandRider('is it cash on delivery', 'en').intents, ['details']);
+  assert.deepEqual(understandRider('main aa gaya hoon kya', 'hi').intents, ['details']);
+  assert.deepEqual(understandRider('picked up?', 'en').intents, ['details']);
+  assert.ok(!understandRider('yeh galat address hai', 'hi').intents.includes('undo'));
+  assert.ok(understandRider('galat', 'hi').intents.includes('undo'));
+  assert.ok(!understandRider('app band ho gaya', 'hi').intents.includes('done'));
+  assert.ok(understandRider('haan ho gaya', 'hi').intents.includes('done'));
+  assert.ok(understandRider('मुझे जगह नहीं मिल रही', 'hi').intents.includes('cant_find'));
+  assert.ok(!understandCustomer('are you coming?', 'en').intents.includes('coming_down'));
+  // Demo phrases are untouched.
+  for (const [s, k] of [['டூட்டி ஸ்டார்ட்', 'online'], ['சரி எடுக்கிறேன்', 'accept'], ['கடைக்கு வந்துட்டேன்', 'arrived'], ['எடுத்துட்டேன்', 'picked_up'], ['டெலிவர் பண்ணிட்டேன்', 'delivered']]) {
+    assert.ok(understandRider(s, 'ta').intents.includes(k), s);
+  }
+});
