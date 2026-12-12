@@ -1,0 +1,14 @@
+# Files Cloud Run source deploys leave out (the image needs only package.json, server/ and public/).
+.git
+.gitignore
+.gcloudignore
+node_modules/
+data/
+docs/
+test/
+scripts/
+.env
+*.log
+.DS_Store
+agent/.venv/
+__pycache__/

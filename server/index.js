@@ -9,6 +9,10 @@ import { understandRider, understandCustomer, pickBest } from './understand.js';
 import { riderTurn, customerTurn, customerQuick, offerReadout, messageReadout, resetSessions, CUSTOMER_KEYS } from './rider-policy.js';
 import { upiConfig } from './upi.js';
 import * as sarvam from './sarvam.js';
+import * as gemini from './gemini.js';
+import { attachLive } from './live.js';
+import { startAdk, adkReady } from './adk.js';
+import { acceptWebSocket } from './ws.js';
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC = join(process.cwd(), 'public');
@@ -16,7 +20,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
 };
-const PAGES = { '/': '/index.html', '/rider': '/rider.html', '/customer': '/customer.html', '/ops': '/ops.html' };
+const PAGES = { '/': '/index.html', '/rider': '/rider.html', '/customer': '/customer.html', '/ops': '/ops.html', '/gemini': '/gemini.html' };
 const RIDER = 'r1';
 
 // ---------------------------------------------------------------- live events
@@ -92,6 +96,7 @@ const routes = {
 
   'GET /api/config': (req, res) => json(res, 200, {
     sarvam: sarvam.enabled(),
+    gemini: { enabled: gemini.enabled(), model: gemini.model(), location: gemini.location(), engine: gemini.liveTarget().engine },
     upi: { demo: upiConfig().demo },
     note: sarvam.enabled() ? 'Sarvam translation is on.' : 'SARVAM_API_KEY not set: using built-in templates and the browser\'s speech. Everything still works.',
   }),
@@ -181,6 +186,15 @@ const routes = {
     json(res, 200, { ok: true });
   },
 
+  // ------------------------------------------------------------ Gemini Live mode
+  // The rider's voice session is a WebSocket at /api/gemini/live (see the upgrade handler below).
+  // What Gemini sees with every tool result.
+  'GET /api/gemini/state': (req, res) => json(res, 200, gemini.stateOf(RIDER)),
+
+  'POST /api/gemini/metric': async (req, res) => json(res, gemini.recordMetric(await readBody(req)) ? 200 : 400, { metrics: gemini.metrics() }),
+  'GET /api/gemini/metrics': (req, res) => json(res, 200, { metrics: gemini.metrics() }),
+  'POST /api/gemini/metrics/reset': (req, res) => { gemini.resetMetrics(); json(res, 200, { ok: true }); },
+
   // Optional: free-text translation with a Sarvam key (501 "key not set" without).
   'POST /api/translate': async (req, res) => {
     const { text, from, to } = await readBody(req);
@@ -216,9 +230,30 @@ const server = createServer(async (req, res) => {
   }
 });
 
+// Gemini Live voice sessions (WebSocket). Everything else is plain HTTP.
+server.on('upgrade', (req, socket, head) => {
+  const path = new URL(req.url, 'http://x').pathname;
+  if (path !== '/api/gemini/live' || !gemini.enabled()) {
+    socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
+    return;
+  }
+  // Browsers send their page's origin: only this app's own pages may open a
+  // voice session (scripts and tests send none).
+  const origin = req.headers.origin;
+  let sameSite = true;
+  if (origin) { try { sameSite = new URL(origin).host === req.headers.host; } catch { sameSite = false; } }
+  if (!sameSite) {
+    socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+    return;
+  }
+  acceptWebSocket(req, socket, head, (conn) => attachLive(conn, RIDER));
+});
+
 server.listen(PORT, () => {
   console.log(`HaathFree running on http://localhost:${PORT}`);
   console.log('  Rider app:     /          Customer app: /customer          Ops dashboard: /ops');
   console.log(sarvam.enabled() ? '  Sarvam translation: on' : '  SARVAM_API_KEY not set: built-in templates + browser speech (no key needed).');
+  console.log(gemini.enabled() ? `  Gemini Live mode: on at /gemini (Vertex AI ${gemini.location()}, ${gemini.model()}, engine ${gemini.engine()})` : '  GOOGLE_CLOUD_PROJECT not set: Gemini Live mode (/gemini) is off.');
+  if (gemini.enabled() && gemini.engine() === 'adk') startAdk();
   console.log(upiConfig().demo ? '  UPI_VPA not set: cash QR uses a demo UPI ID that cannot receive money.' : '  Cash QR pays your UPI ID.');
 });

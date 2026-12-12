@@ -48,13 +48,22 @@ Every reply is spoken back and the app listens again, so the rider never has to 
 - **Keyless and light:** plain Node.js with zero npm dependencies; runs with `docker compose up` and needs no API keys.
 - **Platform-ready:** one API call per utterance (`POST /api/rider/turn`) returns structured actions; `server/platform.js` is the adapter for a real delivery platform.
 
+## Gemini Live mode
+
+`/gemini` is the same rider app on **Gemini Live** (Vertex AI, native audio in and out), run as an agent on Google's **Agent Development Kit** (ADK). The rider talks naturally in Tamil, Hindi or English, Gemini acts through the app's own actions (accept, picked up, OTP, cash, customer messages, SOS), and answers aloud in the rider's language. The rider can interrupt it mid-sentence. The customer and ops screens work unchanged. The rules mode at `/rider` stays as the keyless fallback.
+
+Every Gemini action still goes through the delivery state machine, so a wrong OTP or a wrong cash amount is refused, not just claimed. See [docs/GEMINI.md](docs/GEMINI.md) for the design, setup, Cloud Run deployment and the windy-road latency benchmark.
+
 ## Project layout
 
 ```
 server/  understanding (understand.js, numbers.js, lexicon.js), dialogue (rider-policy.js),
-         messages in 4 languages (messages.js), mock delivery platform (platform.js), UPI QR (upi.js)
-public/  demo page, rider app, customer app, ops dashboard
-test/    understanding, messages and a full delivery end to end
+         messages in 4 languages (messages.js), mock delivery platform (platform.js), UPI QR (upi.js),
+         Gemini Live tools and session (gemini.js, live.js, ws.js, adk.js)
+agent/   the rider agent on ADK (server.py, Python), started by the Node server
+public/  demo page, rider app (rules and Gemini Live), customer app, ops dashboard
+scripts/ Gemini Live end-to-end check, windy-road benchmark, Cloud Run deploy
+test/    understanding, messages, Gemini tools and a full delivery end to end
 docs/    pitch deck (HaathFree-deck.pdf) and screenshots
 ```
 
