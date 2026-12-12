@@ -406,7 +406,7 @@ function seedConvo(snap) {
   const custName = nm(o.customer.name);
   for (const m of o.messages.slice(-4)) {
     if (m.from === 'system') continue;
-    const text = m.key === 'free' ? m.free.text : (m.text[state.lang] || m.text.en);
+    const text = m.key === 'free' ? (m.from === 'rider' ? m.free.text : (m.text[state.lang] || m.free.text)) : (m.text[state.lang] || m.text.en);
     if (m.from === 'rider') addRow('sent', text, { label: t().toCust(custName) });
     else addRow('received', text, { en: m.key === 'free' ? '' : m.text.en, label: t().custSaid(LN[state.lang][o.customerLang] || '') });
   }
@@ -502,17 +502,18 @@ function bridgeFor(msg, o, snap = state.snap) {
   const cl = o.customerLang || o.customer.lang;
   if (msg.from === 'rider') {
     const free = msg.key === 'free';
-    const text = free ? msg.free.text : (msg.text[cl] || msg.text.en);
+    const freeTr = free && msg.free.lang !== cl ? msg.text[cl] : null; // translated on the server
+    const text = free ? (freeTr || msg.free.text) : (msg.text[cl] || msg.text.en);
     const original = msg.said?.text || (free ? msg.free.text : state.lastHeard || msg.text[rider.lang] || msg.text.en);
     const turn = `${msg.said?.text || ''}#${state.turnId}`;
     if (crossing.turn !== turn) Object.assign(crossing, { turn, texts: [], en: [] });
     crossing.texts.push(text);
     if (!free && cl !== 'en') crossing.en.push(msg.text.en);
-    showCrossing({ fromName: rider.name.en, fromLang: msg.said?.lang || rider.lang, original, toName: o.customer.name.en, toLang: free ? msg.free.lang : cl, text: crossing.texts.join(' '), en: crossing.en.join(' ') });
+    showCrossing({ fromName: rider.name.en, fromLang: msg.said?.lang || rider.lang, original, toName: o.customer.name.en, toLang: free && !freeTr ? msg.free.lang : cl, text: crossing.texts.join(' '), en: crossing.en.join(' ') });
   } else if (msg.from === 'customer') {
     crossing.turn = null;
     const rl = state.lang;
-    const text = msg.key === 'free' ? msg.free.text : (msg.text[rl] || msg.text.en);
+    const text = msg.key === 'free' ? (msg.text[rl] || msg.free.text) : (msg.text[rl] || msg.text.en);
     showCrossing({ fromName: o.customer.name.en, fromLang: msg.said?.lang || msg.free?.lang || cl, original: msg.said?.text || msg.free?.text || msg.text?.[cl] || msg.text?.en, toName: rider.name.en, toLang: rl, text, en: rl === 'en' || msg.key === 'free' ? '' : msg.text.en });
   }
 }

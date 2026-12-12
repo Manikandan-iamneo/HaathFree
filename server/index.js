@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import * as P from './platform.js';
 import { understandRider, understandCustomer, pickBest } from './understand.js';
-import { riderTurn, customerTurn, customerQuick, offerReadout, messageReadout, resetSessions } from './rider-policy.js';
+import { riderTurn, customerTurn, customerQuick, offerReadout, messageReadout, resetSessions, CUSTOMER_KEYS } from './rider-policy.js';
 import { upiConfig } from './upi.js';
 import * as sarvam from './sarvam.js';
 
@@ -66,6 +66,20 @@ const candidates = (b) => {
   return list.filter((x) => typeof x === 'string').slice(0, 5);
 };
 
+// Off-script words that no template covers: with a Sarvam key, translate them
+// before they are sent, so the other person reads their own language. Any
+// failure (no key, slow network) falls back to sending the words as spoken.
+async function translateFree(text, from, to) {
+  if (!sarvam.enabled() || !text || !from || !to || from === to) return null;
+  try {
+    const t = await sarvam.translate(text, from, to, { timeoutMs: 4000 });
+    return t.text ? { lang: to, text: t.text, provider: 'sarvam' } : null;
+  } catch (e) {
+    console.warn(`translation skipped: ${e.message}`);
+    return null;
+  }
+}
+
 function currentOrder(orderId) {
   const r = P.getRider(RIDER);
   const o = orderId ? P.getOrder(String(orderId)) : P.activeOrder(r);
@@ -99,6 +113,11 @@ const routes = {
     const r = P.getRider(RIDER);
     if (['hi', 'ta', 'en'].includes(b.lang) && b.lang !== r.lang) P.setRiderLang(r, b.lang);
     const u = pickBest(candidates(b), understandRider, r.lang);
+    // "Tell the customer <words we have no template for>": translate the words first.
+    const o = currentOrder();
+    if (o && u.marker && u.freeText && u.slots.minutes == null && u.intents.every((k) => k === 'yes' || k === 'no')) {
+      u.freeTranslation = await translateFree(u.freeText, u.lang, o.customerLang);
+    }
     const out = riderTurn(RIDER, u);
     json(res, 200, { ...out, snapshot: P.snapshot('rider', RIDER) });
   },
@@ -124,6 +143,9 @@ const routes = {
     }
     const lang = ['ta', 'kn', 'hi', 'en'].includes(b.lang) ? b.lang : o.customerLang;
     const u = pickBest(candidates(b), understandCustomer, lang);
+    if (!u.intents.some((k) => CUSTOMER_KEYS.has(k)) && u.text.trim()) {
+      u.freeTranslation = await translateFree(u.text.trim().slice(0, 300), u.lang, P.getRider(RIDER).lang);
+    }
     json(res, 200, { heard: u.text, intents: u.intents, sent: customerTurn(o, u) });
   },
 

@@ -181,11 +181,21 @@ export function sendToCustomer(o, key, extra = {}, said) {
   return msg;
 }
 
-// Words the rider said that we have no template for: passed on as spoken
-// (the customer's screen can translate them on-device, or with a Sarvam key).
-export function sendFreeToCustomer(o, text, lang) {
+// Words we have no template for. With a translation (from a Sarvam key) the
+// message carries it; without one it goes as spoken, and the other screen can
+// still translate it on the device.
+function freeMessage(d, from, text, lang, tr) {
+  const msg = { id: ++d.seq.msg, at: Date.now(), from, key: 'free', free: { lang, text }, text: { [lang]: text } };
+  if (tr?.text && tr.lang && tr.lang !== lang) {
+    msg.text[tr.lang] = tr.text;
+    msg.translatedBy = tr.provider || 'sarvam';
+  }
+  return msg;
+}
+
+export function sendFreeToCustomer(o, text, lang, tr = null) {
   const d = db();
-  const msg = { id: ++d.seq.msg, at: Date.now(), from: 'rider', key: 'free', free: { lang, text }, text: { [lang]: text } };
+  const msg = freeMessage(d, 'rider', text, lang, tr);
   o.messages.push(msg);
   d.stats.messagesOut += 1;
   emit('message', { riderId: o.riderId, orderId: o.id, to: 'customer', message: msg });
@@ -203,9 +213,9 @@ export function sendToRider(o, key, extra = {}, from = 'customer', said) {
   return msg;
 }
 
-export function sendFreeToRider(o, text, lang) {
+export function sendFreeToRider(o, text, lang, tr = null) {
   const d = db();
-  const msg = { id: ++d.seq.msg, at: Date.now(), from: 'customer', key: 'free', free: { lang, text }, text: { [lang]: text } };
+  const msg = freeMessage(d, 'customer', text, lang, tr);
   o.messages.push(msg);
   d.stats.messagesIn += 1;
   emit('message', { riderId: o.riderId, orderId: o.id, to: 'rider', message: msg });

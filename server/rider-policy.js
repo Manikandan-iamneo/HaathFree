@@ -280,11 +280,27 @@ export function riderTurn(riderId, u) {
           P.setStatus(o, 'at_drop');
           count('arrived');
           tell('arrived');
+        } else if (st === 'at_pickup') {
+          // Said again at the store: repeat what to do next.
+          say('at_store', P.varsOf(o));
+        } else if (st === 'at_drop') {
+          // Said again at the door: remind the customer.
+          tell('arrived');
         }
         handled = true;
         break;
       case 'picked_up':
         if (st === 'accepted' || st === 'at_pickup') pickUp();
+        else if (st === 'picked_up') tell('on_the_way');
+        handled = true;
+        break;
+      case 'on_the_way':
+        // Leaving the store means the order is picked up; on the road it is an update for the customer.
+        // "Picked up, on my way" is one update, not two.
+        if (has('picked_up')) { handled = true; break; }
+        if (st === 'at_pickup') pickUp();
+        else if (st === 'accepted') say('head_to_store');
+        else if (st === 'picked_up') tell('on_the_way');
         handled = true;
         break;
       case 'done':
@@ -338,7 +354,8 @@ export function riderTurn(riderId, u) {
         handled = true;
         break;
       case 'cash':
-        handleCash();
+        // "Collected 450 cash" / "paid by UPI" report a payment; only a bare "cash" asks for the QR.
+        if (!has('paid')) handleCash();
         handled = true;
         break;
       case 'paid':
@@ -381,7 +398,7 @@ export function riderTurn(riderId, u) {
   if (!handled && u.marker) {
     if (u.slots.minutes) { tell('eta', { n: u.slots.minutes }); handled = true; }
     else if (u.freeText) {
-      P.sendFreeToCustomer(o, u.freeText, lang);
+      P.sendFreeToCustomer(o, u.freeText, lang, u.freeTranslation);
       told.push(['free', {}]);
       count('message');
       handled = true;
@@ -407,11 +424,13 @@ export function riderTurn(riderId, u) {
     return finish();
   }
   s.misses = 0;
+  // Understood, but nothing left to do (e.g. "picked up" twice): say so, never answer with silence.
+  if (!says.length && !told.length) say('already', { example: examplesFor(stateOf(r, P.activeOrder(r)), lang)[0] });
   return finish();
 }
 
 // What the customer said (or tapped), sent to the rider in the rider's language.
-const CUSTOMER_KEYS = new Set(['coming_down', 'wait', 'leave_security', 'leave_door', 'floor', 'call_me', 'come_in', 'thanks', 'paid', 'share_otp']);
+export const CUSTOMER_KEYS = new Set(['coming_down', 'wait', 'leave_security', 'leave_door', 'floor', 'call_me', 'come_in', 'thanks', 'paid', 'share_otp']);
 
 export function customerTurn(o, u) {
   const sent = [];
@@ -423,7 +442,7 @@ export function customerTurn(o, u) {
     else if (it === 'share_otp') sent.push(P.sendToRider(o, 'share_otp', { digits: u.slots.otp }, 'customer', said));
     else sent.push(P.sendToRider(o, it, {}, 'customer', said));
   }
-  if (!sent.length && u.text.trim()) sent.push(P.sendFreeToRider(o, u.text.trim().slice(0, 300), u.lang));
+  if (!sent.length && u.text.trim()) sent.push(P.sendFreeToRider(o, u.text.trim().slice(0, 300), u.lang, u.freeTranslation));
   return sent;
 }
 

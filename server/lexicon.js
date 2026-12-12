@@ -206,9 +206,9 @@ export const RIDER_INTENTS = {
     words: ['repeat', 'रिपीट', 'ரிப்பீட்', 'மறுபடி', 'dobara', 'दोबारा', 'pardon'],
   },
   details: {
-    phrases: ['order details', 'order kya hai', 'kya order hai', 'kahan jana hai', 'kahan jaana hai', 'kitna milega', 'kitne paise milenge', 'address batao', 'address bolo', 'what is the order', 'where to go', 'order info',
-      'ऑर्डर डिटेल्स', 'क्या ऑर्डर है', 'ऑर्डर क्या है', 'कहां जाना है', 'कितना मिलेगा', 'एड्रेस बताओ', 'पता बताओ',
-      'என்ன ஆர்டர்', 'எங்கே போகணும்', 'எங்க போகணும்', 'அட்ரஸ் சொல்லு', 'எவ்வளவு கிடைக்கும்'],
+    phrases: ['order details', 'order kya hai', 'kya order hai', 'kahan jana hai', 'kahan jaana hai', 'kitna milega', 'kitne paise milenge', 'address batao', 'address bolo', 'how far', 'kitni door', 'kitna door', 'what is the order', 'where to go', 'order info',
+      'ऑर्डर डिटेल्स', 'क्या ऑर्डर है', 'ऑर्डर क्या है', 'कहां जाना है', 'कितना मिलेगा', 'एड्रेस बताओ', 'पता बताओ', 'कितनी दूर', 'कितना दूर',
+      'என்ன ஆர்டர்', 'எங்கே போகணும்', 'எங்க போகணும்', 'அட்ரஸ் சொல்லு', 'எவ்வளவு கிடைக்கும்', 'எவ்வளவு தூரம்', 'எவ்ளோ தூரம்'],
     words: ['details', 'detail', 'डिटेल्स', 'டீடெயில்ஸ்', 'விவரம்'],
     weak: ['address', 'एड्रेस', 'पता', 'அட்ரஸ்', 'முகவரி'],
   },
@@ -220,9 +220,9 @@ export const RIDER_INTENTS = {
   arrived: {
     phrases: ['pahunch gaya', 'pahunch gayi', 'pahunch gaye', 'pahunch gya', 'punch gaya', 'pahunch chuka', 'aa gaya', 'aa gayi', 'aa gaya hoon', 'gate pe hoon', 'gate pe hu', 'gate par hoon', 'gate ke paas hoon',
       'neeche hoon', 'niche hu', 'niche hoon', 'bahar hoon', 'store pe hoon', 'restaurant pe hoon', 'shop pe hoon',
-      'पहुंच गया', 'पहुंच गई', 'पहुंच गए', 'पहुंच चुका', 'आ गया', 'आ गई', 'आ गया हूं', 'गेट पे हूं', 'गेट पर हूं', 'गेट के पास हूं', 'नीचे हूं', 'बाहर हूं', 'स्टोर पे हूं', 'रेस्टोरेंट पे हूं', 'रेस्टोरेंट पहुंच गया', 'स्टोर पहुंच गया',
+      'पहुंच गया', 'पहुंच गई', 'पहुंच गए', 'पहुंच चुका', 'आ गया', 'आ गई', 'आ गया हूं', 'गेट पे हूं', 'गेट पर हूं', 'गेट के पास हूं', 'नीचे हूं', 'बाहर हूं', 'स्टोर पे हूं', 'रेस्टोरेंट पे हूं', 'दुकान पे हूं', 'दुकान पर हूं', 'दुकान पहुंच गया', 'रेस्टोरेंट पहुंच गया', 'स्टोर पहुंच गया',
       'வந்துட்டேன்', 'வந்துட்டேங்க', 'வந்துவிட்டேன்', 'வந்தாச்சு', 'ரீச் ஆயிட்டேன்', 'கேட்ல இருக்கேன்', 'கேட் கிட்ட இருக்கேன்', 'கீழ இருக்கேன்', 'கீழே இருக்கேன்', 'ஹோட்டல்ல இருக்கேன்', 'கடையில இருக்கேன்',
-      'i have reached', 'i reached', 'i am here', "i'm here", 'i am at the gate', "i'm at the gate", 'at the gate', 'at the store', 'at the restaurant', 'reached the store', 'reached the restaurant', 'reached the gate', 'i am outside', "i'm outside", 'i am downstairs', "i'm downstairs"],
+      'i have reached', 'i reached', 'i am here', "i'm here", 'i am at the gate', "i'm at the gate", 'at the gate', 'at the store', 'at the restaurant', 'at the shop', 'reached the shop', 'reached the location', 'reached the place', 'i am at the location', "i'm at the location", 'reached the store', 'reached the restaurant', 'reached the gate', 'i am outside', "i'm outside", 'i am downstairs', "i'm downstairs"],
     words: ['reached', 'arrived', 'रीच्ड', 'पहुंचा', 'வந்துட்டேன்'],
     stems: ['வந்துட்ட', 'வந்தாச்'],
   },
@@ -230,12 +230,19 @@ export const RIDER_INTENTS = {
     phrases: ['order le liya', 'le liya', 'order mil gaya', 'mil gaya order', 'pickup ho gaya', 'pick up ho gaya', 'pickup kar liya', 'pick kar liya', 'order utha liya', 'nikal raha hoon', 'nikal gaya', 'nikal raha hu',
       'ऑर्डर ले लिया', 'ले लिया', 'ऑर्डर मिल गया', 'पिकअप हो गया', 'पिक अप हो गया', 'पिकअप कर लिया', 'ऑर्डर उठा लिया', 'निकल रहा हूं', 'निकल गया',
       'ஆர்டர் எடுத்துட்டேன்', 'எடுத்துட்டேன்', 'பிக்கப் பண்ணிட்டேன்', 'பிக் அப் பண்ணிட்டேன்', 'கிளம்பிட்டேன்', 'கிளம்புறேன்', 'ஆர்டர் வாங்கிட்டேன்', 'வாங்கிட்டேன்',
-      'picked up', 'picked it up', 'picked up the order', 'got the order', 'leaving now', 'on my way', 'heading out'],
+      'खाना मिल गया', 'खाना ले लिया',
+      'picked up', 'picked it up', 'picked up the order', 'got the order', 'leaving now', 'heading out',
+      'i have the food', 'have the food', 'got the food', 'i have the order', 'collected the order', 'collected the food', 'food picked up'],
     words: ['pickup', 'picked', 'पिकअप', 'பிக்கப்', 'எடுத்துட்டேன்', 'கிளம்பிட்டேன்'],
   },
+  on_the_way: {
+    phrases: ['on the way', 'on my way', 'coming to you', 'heading to you', 'heading to the customer', 'raste mein hoon', 'raste me hoon', 'raste mein hu', 'raste me hu',
+      'रास्ते में हूं', 'रास्ते में हैं', 'रास्ते में',
+      'வழியில இருக்கேன்', 'வழியில இருக்கேங்க', 'வழில இருக்கேன்', 'வழியில வந்துட்டு இருக்கேன்', 'வழியில வந்துகிட்டு இருக்கேன்', 'வழியில'],
+  },
   not_ready: {
-    phrases: ['order ready nahi', 'ready nahi hai', 'abhi ready nahi', 'bana rahe hain', 'ban raha hai', 'time lagega', 'restaurant late hai', 'not ready', 'still preparing', 'still cooking', 'food not ready', 'order not ready',
-      'ऑर्डर रेडी नहीं', 'रेडी नहीं है', 'अभी रेडी नहीं', 'बना रहे हैं', 'बन रहा है', 'टाइम लगेगा', 'இன்னும் ரெடி ஆகல', 'ரெடி ஆகல', 'ரெடி இல்ல', 'இன்னும் ரெடி இல்ல', 'லேட் ஆகும்'],
+    phrases: ['order ready nahi', 'ready nahi hai', 'abhi ready nahi', 'bana rahe hain', 'ban raha hai', 'time lagega', 'restaurant late hai', 'not ready', 'taiyar nahi', 'still preparing', 'still cooking', 'food not ready', 'order not ready',
+      'ऑर्डर रेडी नहीं', 'रेडी नहीं है', 'तैयार नहीं', 'अभी तैयार नहीं', 'अभी रेडी नहीं', 'बना रहे हैं', 'बन रहा है', 'टाइम लगेगा', 'இன்னும் ரெடி ஆகல', 'ரெடி ஆகல', 'ரெடி இல்ல', 'இன்னும் ரெடி இல்ல', 'லேட் ஆகும்'],
   },
   eta: {
     phrases: ['minute mein', 'minute me', 'minat mein', 'min mein', 'pahunch raha', 'pahunch rahi', 'pahunchne wala', 'pahunchunga', 'aa raha hoon', 'aa rahi hoon', 'aa raha hu', 'aata hoon',
@@ -259,9 +266,9 @@ export const RIDER_INTENTS = {
   },
   gate_closed: {
     phrases: ['gate band hai', 'gate band', 'gate closed', 'gate lock hai', 'gate is closed', 'gate locked', 'security nahi chhod raha', 'security andar nahi', 'guard nahi chhod raha', 'andar nahi jaane de rahe', 'andar nahi aane de rahe',
-      'security not allowing', 'security is not allowing', 'guard not allowing', 'not letting me in',
-      'गेट बंद है', 'गेट बंद', 'गेट लॉक है', 'सिक्योरिटी नहीं छोड़ रहा', 'सिक्योरिटी अंदर नहीं', 'गार्ड नहीं छोड़ रहा', 'अंदर नहीं जाने दे रहे', 'अंदर नहीं आने दे रहे',
-      'கேட் மூடி இருக்கு', 'கேட் மூடியிருக்கு', 'கேட் லாக்', 'செக்யூரிட்டி விடல', 'செக்யூரிட்டி உள்ள விடல', 'வாட்ச்மேன் விடல', 'உள்ள விடல'],
+      'gate is locked', 'gate is shut', 'gate shut', 'gate pe tala', 'security not allowing', 'security is not allowing', 'guard not allowing', 'not letting me in',
+      'गेट बंद है', 'गेट बंद', 'गेट लॉक है', 'गेट पर ताला', 'गेट पे ताला', 'सिक्योरिटी नहीं छोड़ रहा', 'सिक्योरिटी अंदर नहीं', 'गार्ड नहीं छोड़ रहा', 'अंदर नहीं जाने दे रहे', 'अंदर नहीं आने दे रहे',
+      'கேட் மூடி இருக்கு', 'கேட் மூடியிருக்கு', 'கேட் பூட்டியிருக்கு', 'கேட் பூட்டி இருக்கு', 'கேட் லாக்', 'செக்யூரிட்டி விடல', 'செக்யூரிட்டி உள்ள விடல', 'வாட்ச்மேன் விடல', 'உள்ள விடல'],
     weak: ['security', 'सिक्योरिटी', 'செக்யூரிட்டி', 'guard', 'गार्ड', 'watchman', 'वॉचमैन', 'வாட்ச்மேன்'],
   },
   cant_find: {
@@ -290,10 +297,10 @@ export const RIDER_INTENTS = {
     weak: ['payment', 'पेमेंट', 'பேமெண்ட்'],
   },
   paid: {
-    phrases: ['paisa mil gaya', 'paise mil gaye', 'cash mil gaya', 'payment mil gaya', 'payment ho gaya', 'payment aa gaya', 'upi aa gaya', 'paisa aa gaya', 'paid ho gaya', 'payment received', 'payment done', 'got the cash', 'got the money', 'cash received', 'money received', 'customer paid',
+    phrases: ['paisa mil gaya', 'paise mil gaye', 'cash mil gaya', 'payment mil gaya', 'payment ho gaya', 'payment aa gaya', 'upi aa gaya', 'paisa aa gaya', 'paid ho gaya', 'payment received', 'payment done', 'got the cash', 'got the money', 'cash received', 'money received', 'customer paid', 'collected cash', 'cash collected', 'collected the cash', 'collected the money', 'received cash', 'received the cash',
       'पैसा मिल गया', 'पैसे मिल गए', 'कैश मिल गया', 'पेमेंट मिल गया', 'पेमेंट हो गया', 'पेमेंट आ गया', 'पैसा आ गया',
       'பணம் வந்துடுச்சு', 'பணம் வந்துருச்சு', 'பணம் கிடைச்சுது', 'காசு வாங்கிட்டேன்', 'கேஷ் வாங்கிட்டேன்', 'பேமெண்ட் ஆயிடுச்சு', 'பேமெண்ட் வந்துடுச்சு'],
-    words: ['paid', 'पेड', 'பேய்டு'],
+    words: ['paid', 'collected', 'पेड', 'பேய்டு'],
   },
   delivered: {
     phrases: ['deliver ho gaya', 'deliver kar diya', 'delivery ho gaya', 'delivery ho gayi', 'order de diya', 'de diya', 'de diye', 'handover kar diya', 'hand over kar diya', 'order delivered', 'delivered the order', 'handed over', 'order complete', 'mark delivered', 'mark as delivered',
@@ -302,7 +309,7 @@ export const RIDER_INTENTS = {
     words: ['delivered', 'डिलीवर्ड', 'டெலிவர்டு', 'டெலிவர்ட்', 'complete', 'completed', 'कंप्लीट', 'கம்ப்ளீட்'],
   },
   earnings: {
-    phrases: ['aaj kitna kamaya', 'kitna kamaya', 'kitni kamai', 'aaj ki kamai', 'kitne order hue', 'kitne order', 'how much did i earn', 'my earnings', "today's earnings", 'how many orders',
+    phrases: ['aaj kitna kamaya', 'kitna kamaya', 'kitni kamai', 'aaj ki kamai', 'kitne order hue', 'kitne order', 'how much did i earn', 'how much did i make', 'how much have i earned', 'how much have i made', 'my earnings', "today's earnings", 'how many orders',
       'आज कितना कमाया', 'कितना कमाया', 'कितनी कमाई', 'आज की कमाई', 'कितने ऑर्डर', 'இன்னைக்கு எவ்வளவு சம்பாதிச்சேன்', 'எவ்வளவு சம்பாதிச்சேன்', 'எத்தனை ஆர்டர்', 'இன்னைக்கு எவ்வளவு'],
     words: ['earnings', 'earning', 'kamai', 'कमाई', 'எர்னிங்', 'எர்னிங்ஸ்', 'வருமானம்', 'சம்பாத்தியம்'],
   },
@@ -335,8 +342,8 @@ export const RIDER_INTENTS = {
 
 // Says the rest of the sentence is for the customer: "customer ko bolo …".
 export const MESSAGE_MARKER = {
-  phrases: ['customer ko bolo', 'customer ko batao', 'customer ko bol do', 'customer ko bata do', 'customer ko message', 'customer ko', 'bolo ki', 'bata do ki', 'message karo', 'message bhejo', 'tell the customer', 'tell customer', 'message the customer', 'send a message', 'let them know', 'inform the customer', 'tell her', 'tell him',
-    'कस्टमर को बोलो', 'कस्टमर को बताओ', 'कस्टमर को बोल दो', 'कस्टमर को बता दो', 'कस्टमर को मैसेज', 'कस्टमर को', 'बोलो कि', 'बता दो कि', 'मैसेज करो', 'मैसेज भेजो',
+  phrases: ['customer ko bolo', 'customer ko batao', 'customer ko bol do', 'customer ko bata do', 'customer ko message', 'customer ko', 'bolo ki', 'bata do ki', 'message karo', 'message bhejo', 'grahak ko bolo', 'grahak ko batao', 'grahak ko', 'tell the customer that', 'let the customer know', 'tell the customer', 'tell customer', 'message the customer', 'send a message', 'let them know', 'inform the customer', 'tell her', 'tell him',
+    'कस्टमर को बोलो', 'कस्टमर को बताओ', 'कस्टमर को बोल दो', 'कस्टमर को बता दो', 'कस्टमर को मैसेज', 'कस्टमर को', 'बोलो कि', 'बता दो कि', 'मैसेज करो', 'मैसेज भेजो', 'ग्राहक को बोलो', 'ग्राहक को बताओ', 'ग्राहक को बोल दो', 'ग्राहक को बता दो', 'ग्राहक को',
     'கஸ்டமர் கிட்ட சொல்லு', 'கஸ்டமருக்கு சொல்லு', 'கஸ்டமர்கிட்ட சொல்லுங்க', 'கஸ்டமர் கிட்ட சொல்லுங்க', 'மெசேஜ் அனுப்பு'],
   words: ['message', 'मैसेज', 'மெசேஜ்'],
 };

@@ -227,7 +227,8 @@ function renderMessages(o) {
       continue;
     }
     const free = m.key === 'free';
-    const tr = free ? state.translations.get(`${m.id}:${state.lang}`) : null;
+    // A translation made on the server (Sarvam key) or on this device.
+    const tr = free ? (state.translations.get(`${m.id}:${state.lang}`) || (m.free.lang !== state.lang ? m.text?.[state.lang] : null) || null) : null;
     const text = free ? (tr || m.free.text) : (m.text[state.lang] || m.text.en);
     const from = free ? m.free.lang : (m.said?.lang || o.riderLang || state.snap.rider.lang);
     const original = free ? (tr ? m.free.text : '') : (m.said?.text || '');

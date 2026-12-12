@@ -50,6 +50,12 @@ export const TO_CUSTOMER = {
     hi: (v) => `${nm(v.rider, 'hi')} ने आपका ऑर्डर ले लिया है और रास्ते में हैं।`,
     en: (v) => `${nm(v.rider, 'en')} has picked up your order and is on the way.`,
   },
+  on_the_way: {
+    ta: (v) => `${nm(v.rider, 'ta')} வழியில் இருக்கிறார், விரைவில் வந்துவிடுவார்.`,
+    kn: (v) => `${nm(v.rider, 'kn')} ದಾರಿಯಲ್ಲಿದ್ದಾರೆ, ಬೇಗ ಬರುತ್ತಾರೆ.`,
+    hi: (v) => `${nm(v.rider, 'hi')} रास्ते में हैं, जल्दी पहुंचेंगे।`,
+    en: (v) => `${nm(v.rider, 'en')} is on the way and will reach you soon.`,
+  },
   eta: {
     ta: (v) => `${nm(v.rider, 'ta')} சுமார் ${v.n} நிமிடத்தில் வந்துவிடுவார்.`,
     kn: (v) => `${nm(v.rider, 'kn')} ಸುಮಾರು ${v.n} ನಿಮಿಷದಲ್ಲಿ ಬರುತ್ತಾರೆ.`,
@@ -142,6 +148,7 @@ const SENT_LABEL = {
   at_store: { hi: () => 'आप स्टोर पहुंचे', ta: () => 'கடைக்கு வந்தாச்சு', en: () => "you're at the store" },
   not_ready: { hi: (v) => `ऑर्डर बन रहा है${v.n ? `, ${v.n} मिनट` : ''}`, ta: (v) => `ஆர்டர் இன்னும் ரெடி ஆகல${v.n ? `, ${v.n} நிமிஷம்` : ''}`, en: (v) => `the order is still being made${v.n ? `, ${v.n} min` : ''}` },
   picked_up: { hi: () => 'ऑर्डर ले लिया', ta: () => 'ஆர்டர் எடுத்தாச்சு', en: () => 'order picked up' },
+  on_the_way: { hi: () => 'आप रास्ते में हैं', ta: () => 'வழியில இருக்கீங்க', en: () => "you're on the way" },
   eta: { hi: (v) => `${v.n} मिनट में पहुंचेंगे`, ta: (v) => `${v.n} நிமிஷத்துல வருவீங்க`, en: (v) => `arriving in ${v.n} min` },
   traffic: { hi: (v) => `ट्रैफिक है${v.n ? `, ${v.n} मिनट देर` : ''}`, ta: (v) => `டிராஃபிக்${v.n ? `, ${v.n} நிமிஷம் லேட்` : ''}`, en: (v) => `traffic${v.n ? `, ${v.n} min late` : ''}` },
   rain: { hi: () => 'बारिश हो रही है', ta: () => 'மழை பெய்யுது', en: () => "it's raining" },
@@ -269,6 +276,12 @@ const RIDER = {
   waiting: { hi: () => 'नए ऑर्डर का इंतजार है।', ta: () => 'புது ஆர்டருக்கு காத்திருக்கோம்.', en: () => 'Waiting for the next order.' },
   hint_offer: { hi: () => "नया ऑर्डर है: 'हां' या 'नहीं' बोलिए।", ta: () => "புது ஆர்டர் இருக்கு: 'சரி' இல்லனா 'வேண்டாம்'னு சொல்லுங்க.", en: () => "There's a new order: say 'yes' or 'no'." },
   hint_pickup: { hi: () => 'पहले स्टोर से ऑर्डर लीजिए।', ta: () => 'முதல்ல கடையில ஆர்டர் வாங்குங்க.', en: () => 'Pick up the order from the store first.' },
+  head_to_store: { hi: () => "ठीक है। स्टोर पहुंचकर 'पहुंच गया' बोलिए।", ta: () => "சரி. கடைக்கு வந்ததும் 'வந்துட்டேன்'னு சொல்லுங்க.", en: () => "OK. Say 'reached' when you get to the store." },
+  already: {
+    hi: (v) => `यह हो चुका है। आगे बोल सकते हैं, जैसे ${v.example}।`,
+    ta: (v) => `இது ஏற்கனவே ஆயிடுச்சு. அடுத்து சொல்லலாம், உதாரணம் ${v.example}.`,
+    en: (v) => `That's already done. Next, you can say ${v.example}.`,
+  },
   unclear1: { hi: () => 'समझ नहीं आया, फिर से बोलिए।', ta: () => 'புரியல, மறுபடி சொல்லுங்க.', en: () => "Sorry, I didn't get that. Say it again." },
   unclear2: {
     hi: (v) => `फोन मुंह के पास रखकर छोटा बोलिए, जैसे '${v.example}'।`,

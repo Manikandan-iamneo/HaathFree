@@ -196,3 +196,59 @@ test('taps saved and messages bridged are counted for the ops view', () => {
   assert.ok(s.tapsSaved >= 22);
   assert.ok(s.bridged['hi>ta'] >= 3);
 });
+
+test('off-script phrases never get silence, and "on the way" reaches the customer', () => {
+  startShift();
+  say('haan accept');
+  let out = say("I'm on the way");
+  assert.equal(order().status, 'accepted', 'on the way to the store is not a pickup');
+  assert.ok(out.reply?.text, 'rider hears a reply');
+  say('Restaurant pahunch gaya');
+  out = say('Restaurant pahunch gaya');
+  assert.ok(out.reply?.text, 'saying "reached" twice still gets a reply');
+  say('ok I have the food');
+  assert.equal(order().status, 'picked_up');
+  out = say("I'm on the way");
+  assert.equal(lastToCustomer().key, 'on_the_way');
+  assert.match(lastToCustomer().text.en, /on the way/);
+  out = say('picked up');
+  assert.ok(out.reply?.text, 'a repeated "picked up" gets a reply, not silence');
+  say('gate pe hoon');
+  const before = order().messages.length;
+  out = say('gate pe hoon');
+  assert.ok(out.reply?.text);
+  assert.equal(order().messages.length, before + 1, 'arriving twice reminds the customer');
+  say('the gate is locked');
+  assert.equal(lastToCustomer().key, 'gate_closed');
+});
+
+test('free words carry a translation when one is available', () => {
+  startShift();
+  say('haan accept');
+  say('order le liya');
+  const u = understandRider('customer ko bolo main blue shirt mein hoon', rider().lang);
+  u.freeTranslation = { lang: 'ta', text: 'நான் நீல சட்டையில் இருக்கிறேன்', provider: 'sarvam' };
+  riderTurn('r1', u);
+  const m = lastToCustomer();
+  assert.equal(m.key, 'free');
+  assert.equal(m.text.ta, 'நான் நீல சட்டையில் இருக்கிறேன்');
+  assert.equal(m.free.text, 'main blue shirt mein hoon', 'the original words are kept');
+  assert.equal(m.translatedBy, 'sarvam');
+  // Without a translation the words still go, as spoken.
+  riderTurn('r1', understandRider('customer ko bolo main blue shirt mein hoon', rider().lang));
+  assert.equal(Object.keys(lastToCustomer().text).length, 1);
+});
+
+test('"collected 450 cash" marks the order paid instead of showing the QR again', () => {
+  startShift();
+  P.reject(order(), rider());
+  P.offerNext('r1');
+  assert.equal(order().payment.mode, 'cod');
+  say('haan accept');
+  say('order le liya');
+  say('gate pe hoon');
+  const out = say('collected 450 cash');
+  assert.equal(order()?.payment?.paid ?? true, true);
+  assert.ok(!out.effects.some((e) => e.type === 'qr'), 'no second QR');
+});
+

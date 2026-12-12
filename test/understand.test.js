@@ -59,7 +59,9 @@ test('rider commands in Hindi (both scripts), Tamil and English', () => {
   for (const s of ['Duty shuru', 'ड्यूटी शुरू', 'டூட்டி ஸ்டார்ட்', 'go online']) assert.ok(intents(s).includes('online'), s);
   for (const s of ['haan accept', 'हां ले लो', 'சரி எடுக்கிறேன்', 'take it']) assert.ok(intents(s).includes('accept'), s);
   for (const s of ['Restaurant pahunch gaya', 'रेस्टोरेंट पहुंच गया', 'கடைக்கு வந்துட்டேன்', 'I reached the store']) assert.deepEqual(intents(s), ['arrived'], s);
-  for (const s of ['order le liya', 'ऑर्डर ले लिया', 'எடுத்துட்டேன்', 'picked up, on my way']) assert.deepEqual(intents(s), ['picked_up'], s);
+  for (const s of ['order le liya', 'ऑर्डर ले लिया', 'எடுத்துட்டேன்', 'I have the food']) assert.deepEqual(intents(s), ['picked_up'], s);
+  assert.ok(intents('ok I have the food').includes('picked_up'));
+  assert.deepEqual(intents('picked up, on my way'), ['picked_up', 'on_the_way']);
   for (const s of ['paisa mil gaya, delivered', 'पैसा मिल गया डिलीवर हो गया', 'பணம் வந்துடுச்சு டெலிவர் பண்ணிட்டேன்']) assert.deepEqual(intents(s), ['paid', 'delivered'], s);
   for (const s of ['aaj kitna kamaya', 'आज कितना कमाया']) assert.deepEqual(intents(s), ['earnings'], s);
 });
@@ -115,3 +117,16 @@ test('the best of several recogniser guesses wins', () => {
   const u = pickBest(['older leave a', 'order le liya'], understandRider, 'hi');
   assert.deepEqual(u.intents, ['picked_up']);
 });
+
+test('everyday phrasings a new user tries', () => {
+  for (const s of ["I'm on the way", 'मैं रास्ते में हूं', 'வழியில இருக்கேன்']) assert.deepEqual(intents(s), ['on_the_way'], s);
+  for (const s of ['the gate is locked', 'கேட் பூட்டியிருக்கு', 'गेट पर ताला है']) assert.ok(intents(s).includes('gate_closed'), s);
+  for (const s of ['at the shop', 'reached the location', 'दुकान पे हूं']) assert.deepEqual(intents(s), ['arrived'], s);
+  for (const s of ['how much did I make today', 'how much have I earned']) assert.deepEqual(intents(s), ['earnings'], s);
+  assert.ok(intents('how far is the restaurant').includes('details'));
+  assert.ok(intents('खाना अभी तैयार नहीं है').includes('not_ready'));
+  const c = understandRider('ग्राहक को बोलो मैं नीली शर्ट में हूं', 'hi');
+  assert.equal(c.marker, true);
+  assert.equal(c.freeText, 'मैं नीली शर्ट में हूं');
+});
+
