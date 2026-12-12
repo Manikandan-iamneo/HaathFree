@@ -68,7 +68,10 @@ test('cash must match what is due, and prepaid orders have no cash', () => {
   let r = run('confirm_cash_collected', { amount: 400 });
   assert.equal(r.ok, false);
   assert.equal(order().payment.paid, false, 'a wrong amount marks nothing');
-  r = run('confirm_cash_collected', { amount: 450 });
+  r = G.runTool('r1', 'confirm_cash_collected', { amount: 450 }, 'நானூறு ரூபாய் கேஷ் வாங்கிட்டேன்');
+  assert.equal(r.ok, false, 'the rider said 400: refused even though Gemini passed 450');
+  assert.equal(order().payment.paid, false);
+  r = G.runTool('r1', 'confirm_cash_collected', { amount: 450 }, 'சாரி, நானூத்தி அம்பது ரூபாய் கேஷ் வாங்கிட்டேன்');
   assert.equal(r.ok, true);
   assert.equal(order()?.payment.paid ?? true, true);
 });
@@ -80,6 +83,9 @@ test('tools refuse what makes no sense, instead of pretending', () => {
   run('go_online');
   P.offerNext('r1');
   run('accept_order');
+  const before = order().messages.length;
+  assert.equal(run('message_customer', { rider_words: 'blue shirt', text_for_customer: 'I am in a blue shirt' }).ok, false, 'a Tamil customer gets Tamil, not English');
+  assert.equal(order().messages.length, before, 'nothing was sent');
   assert.equal(run('confirm_cash_collected', { amount: 100 }).ok, false, 'prepaid: no cash');
 });
 
