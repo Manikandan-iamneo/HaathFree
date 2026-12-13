@@ -83,6 +83,8 @@ const HINTS = {
   at_pickup: { hi: ['ऑर्डर ले लिया', 'ऑर्डर रेडी नहीं है, 10 मिनट'], ta: ['எடுத்துட்டேன்', 'இன்னும் ரெடி ஆகல, பத்து நிமிஷம்'], en: ['Picked up', 'Order not ready, 10 minutes'] },
   picked_up: { hi: ['कस्टमर को बोलो 10 मिनट', 'गेट पे हूं, गेट बंद है', 'रास्ता बताओ', 'एक्सीडेंट हो गया'], ta: ['கஸ்டமர் கிட்ட சொல்லு பத்து நிமிஷத்துல வரேன்', 'கேட்ல இருக்கேன், கேட் மூடியிருக்கு', 'மேப் காட்டு', 'ஆக்சிடென்ட் ஆயிடுச்சு'], en: ['Tell the customer 10 minutes', "I'm at the gate, the gate is closed", 'Navigate', 'I had an accident'] },
 };
+// While "Did you mean …?" waits for an answer, the suggestions are the answer.
+const YES_NO = { hi: ['हां', 'नहीं'], ta: ['ஆமா', 'இல்ல'], en: ['Yes', 'No'] };
 const CASH_WORDS = { 450: 'चार सौ पचास', 180: 'एक सौ अस्सी' };
 function dropHints(o, lang) {
   const otp = o.demoOtp ? `OTP ${o.demoOtp.split('').join(' ')}` : '';
@@ -416,7 +418,7 @@ function seedConvo(snap) {
 
 function renderHints(key, o) {
   const box = $('#hints');
-  const list = key === 'at_drop' && o ? dropHints(o, state.lang) : (HINTS[key] || HINTS.idle)[state.lang];
+  const list = state.asking ? YES_NO[state.lang] : key === 'at_drop' && o ? dropHints(o, state.lang) : (HINTS[key] || HINTS.idle)[state.lang];
   box.innerHTML = '';
   for (const h of list) {
     const b = document.createElement('button');
@@ -598,6 +600,7 @@ async function sendTurn(alternatives, typed = false) {
     setMode('idle');
     return;
   }
+  state.asking = r.pending === 'did_you_mean';
   render(r.snapshot);
   for (const e of r.effects || []) handleEffect(e);
   if (r.reply) addRow('reply', r.reply.text, { en: r.reply.en });

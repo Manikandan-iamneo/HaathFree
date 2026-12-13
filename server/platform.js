@@ -43,6 +43,8 @@ function summarize(type, data) {
     case 'alert_resolved': return 'Alert resolved';
     case 'undo': return `${who} undid the last action by voice`;
     case 'reset': return 'Demo reset';
+    case 'learned': return `${who} taught a new phrase: “${data.text}” means ${data.label}`;
+    case 'forgot': return data.all ? 'All learned phrases removed' : `Learned phrase removed: “${data.text}”`;
     default: return type;
   }
 }
@@ -319,6 +321,35 @@ export function undo(r) {
   return u.label;
 }
 
+// ------------------------------------------------------------- learned phrases
+// Sentences a rider confirmed with "yes" after "Did you mean …?".
+export const learnedPhrases = () => (db().learned ||= []);
+
+export function addLearned(r, { text, key, lang, intent, state, label }) {
+  const list = learnedPhrases();
+  const d = db();
+  const old = list.find((x) => x.key === key);
+  if (old) Object.assign(old, { intent, state, label, at: Date.now() });
+  else list.push({ id: (d.seq.learn = (d.seq.learn || 0) + 1), text: String(text).slice(0, 120), key, lang, intent, state, label, at: Date.now(), uses: 0, by: r.id });
+  if (list.length > 200) list.splice(0, list.length - 200);
+  emit('learned', { riderId: r.id, text, intent, label });
+}
+
+export function usedLearned(x) {
+  x.uses += 1;
+  persist();
+}
+
+export function forgetLearned(id) {
+  const list = learnedPhrases();
+  if (id === 'all') { list.length = 0; emit('forgot', { all: true }); return true; }
+  const i = list.findIndex((x) => x.id === Number(id));
+  if (i < 0) return false;
+  const [x] = list.splice(i, 1);
+  emit('forgot', { text: x.text });
+  return true;
+}
+
 // ------------------------------------------------------------- views
 function orderView(o, role) {
   if (!o) return null;
@@ -369,6 +400,7 @@ export function snapshot(role = 'ops', riderId = 'r1') {
     stats: d.stats,
     alerts: d.alerts.filter((a) => a.status === 'open').slice(-20),
     events: role === 'ops' ? d.events.slice(-40) : undefined,
+    learned: role === 'ops' ? learnedPhrases().slice(-30).reverse().map(({ id, text, lang, intent, state, label, at, uses }) => ({ id, text, lang, intent, state, label, at, uses })) : undefined,
     upi: { demo: cfg.demo },
   };
 }

@@ -5,7 +5,7 @@ import { _templates, CUSTOMER_LANGS, RIDER_LANGS, riderSay, customerText, riderT
 import { buildUpiLink, upiConfig, isValidVpa } from '../server/upi.js';
 
 const N = (en) => ({ en, hi: `${en}-hi`, ta: `${en}-ta`, kn: `${en}-kn` });
-const vars = { rider: N('Ravi'), store: N('Store'), customer: N('Kavya'), area: N('Area'), n: 10, amount: 450, due: 450, said: 400, km: 3.6, payout: 48, cod: 450, items: 3, earned: 48, count: 6, total: 312, digits: '4521', floor: 3, flat: '304', lang: 'Tamil', list: 'x', what: 'y', example: 'z', examples: 'a, b', text: 't' };
+const vars = { rider: N('Ravi'), store: N('Store'), customer: N('Kavya'), area: N('Area'), n: 10, amount: 450, due: 450, said: 400, km: 3.6, payout: 48, cod: 450, items: 3, earned: 48, count: 6, total: 312, digits: '4521', floor: 3, flat: '304', lang: 'Tamil', list: 'x', what: 'y', example: 'z', examples: 'a, b', text: 't', action: 'picked up' };
 
 test('rider → customer messages exist in Tamil, Kannada, Hindi and English', () => {
   for (const key of Object.keys(_templates.TO_CUSTOMER)) {

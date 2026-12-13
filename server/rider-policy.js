@@ -3,7 +3,8 @@
 // different things by state ("ho gaya" = picked up at the store, delivered at
 // the gate). Risky steps ask first; anything else can be undone by voice.
 import * as P from './platform.js';
-import { riderSay, join, sentLabel, langName, listJoin, ACTION_LABEL, EXAMPLES } from './messages.js';
+import { riderSay, join, sentLabel, langName, listJoin, intentLabel, ACTION_LABEL, EXAMPLES } from './messages.js';
+import { guess, recall, keyOf, NEXT, STRONG } from './learn.js';
 
 // Estimated taps/keystrokes a rider would otherwise spend on each action
 // (typing a short chat message ≈ 22 keystrokes on a phone keyboard).
@@ -53,6 +54,14 @@ export function messageReadout(riderId, msg) {
 export function riderTurn(riderId, u) {
   const r = P.getRider(riderId);
   const s = session(riderId);
+  // A sentence a rider taught earlier ("Did you mean …?" → yes) now just works.
+  if (!u.intents.length && !u.marker && u.text) {
+    const known = recall(u.text, P.learnedPhrases());
+    if (known) {
+      u = { ...u, intents: [known.intent], preIntents: [known.intent], learned: known.id };
+      P.usedLearned(known);
+    }
+  }
   const lang = ['hi', 'ta', 'en'].includes(u.lang) ? u.lang : r.lang;
   const spoken = { lang, text: u.text }; // kept with each message so the customer can see the original words
   // "Tell the customer <words>": send the words themselves when no template fits,
@@ -67,6 +76,25 @@ export function riderTurn(riderId, u) {
   const count = (k) => P.countVoice(r, TAPS[k] ?? 2);
   let o = P.activeOrder(r);
   const city = P.cityOf().en;
+
+  // Nothing matched: guess what the rider meant from where the order is and the
+  // words used, and ask before doing anything. A close guess is asked at once;
+  // after a miss, the likeliest next step is offered (never for a new order,
+  // where accept and skip are equally likely).
+  const askMeaning = () => {
+    if (I.length || u.marker || !String(u.text || '').trim() || (u.tokens || []).length > 12) return false;
+    const st = stateOf(r, o);
+    const g = guess(u.text, st);
+    if (!g) return false;
+    let intent = null;
+    if (g.score >= STRONG) intent = g.intent;
+    else if (s.misses >= 1 && st !== 'offered') intent = NEXT[st][0];
+    if (!intent) return false;
+    // Numbers (minutes, OTP, amounts) change from one time to the next: act, but don't learn the sentence.
+    s.pending = { kind: 'did_you_mean', intent, u, state: st, learn: !(u.tokens || []).some((t) => /\d/.test(t)) };
+    say('did_you_mean', { action: (l) => intentLabel(intent, st, l) });
+    return true;
+  };
 
   const finish = () => {
     if (told.length && o) says.push(riderSay('told', lang, { lang: (l) => langName(o.customerLang, l), list: (l) => listJoin(told.map(([k, v]) => sentLabel(k, l, v)), l) }));
@@ -132,6 +160,15 @@ export function riderTurn(riderId, u) {
     return finish();
   };
 
+  // "Collected 400" when ₹450 is due: nothing is marked paid until the amounts match.
+  const wrongAmount = () => {
+    const said = u.slots.amount;
+    if (!Number.isFinite(said) || Math.abs(said - o.payment.due) < 1) return false;
+    s.pending = { kind: 'confirm_paid' };
+    say('cash_mismatch', { due: o.payment.due, said });
+    return true;
+  };
+
   const handleCash = () => {
     if (o.payment.mode !== 'cod') { say('prepaid_no_cash'); return; }
     if (o.payment.paid) { say('already_paid'); return; }
@@ -148,12 +185,29 @@ export function riderTurn(riderId, u) {
   if (s.pending) {
     const p = s.pending;
     s.pending = null;
+    if (p.kind === 'did_you_mean') {
+      if (has('yes') && !has('no')) {
+        // Do what was meant, as if the rider had said it in known words, and remember the sentence.
+        s.misses = 0;
+        const out = riderTurn(riderId, { ...p.u, intents: [p.intent], preIntents: [p.intent], marker: false, freeText: null });
+        if (p.learn) P.addLearned(r, { text: p.u.text, key: keyOf(p.u.text), lang: p.u.lang, intent: p.intent, state: p.state, label: intentLabel(p.intent, p.state, 'en') });
+        const reply = join(lang, [out.reply, p.learn ? riderSay('learned', lang) : null]);
+        s.lastReply = reply;
+        return { ...out, heard: u.text, intents: I, reply, learned: p.learn ? p.u.text : null };
+      }
+      if (has('no')) {
+        s.misses = 0;
+        say('dym_no', { example: examplesFor(stateOf(r, o), lang).join(', ') });
+        return finish();
+      }
+    }
     if (p.kind === 'confirm_sos') {
       if (has('yes') || has('sos') || has('sos_check')) return doSos();
       if (has('no')) { say('cancelled'); return finish(); }
     }
     if (p.kind === 'confirm_paid' && o) {
       if ((has('yes') || has('paid')) && !has('cash')) {
+        if (wrongAmount()) return finish();
         P.checkpoint(r, o, ACTION_LABEL.paid);
         P.markPaid(o, 'cash', spoken);
         count('paid');
@@ -231,6 +285,8 @@ export function riderTurn(riderId, u) {
     if (!specific.filter((k) => !['online', 'next_order'].includes(k)).length) { say('finish_first'); return finish(); }
   }
   if (!o) {
+    if (askMeaning()) return finish();
+    if (!I.length) s.misses += 1;
     say(r.online ? 'waiting' : 'go_online_first');
     return finish();
   }
@@ -254,6 +310,7 @@ export function riderTurn(riderId, u) {
       return finish();
     }
     if (has('details') || has('repeat')) { says.push(offerReadout(r.id)); return finish(); }
+    if (askMeaning()) return finish();
     say('hint_offer');
     return finish();
   }
@@ -370,6 +427,7 @@ export function riderTurn(riderId, u) {
       case 'paid':
         if (o.payment.mode !== 'cod') say('prepaid_no_cash');
         else if (o.payment.paid) say('already_paid');
+        else if (wrongAmount()) return finish();
         else {
           P.checkpoint(r, o, ACTION_LABEL.paid);
           P.markPaid(o, 'cash', spoken);
@@ -427,6 +485,7 @@ export function riderTurn(riderId, u) {
   }
 
   if (!handled && !says.length && !told.length) {
+    if (askMeaning()) return finish();
     s.misses += 1;
     if (s.misses >= 2) say('unclear2', { example: examplesFor(stateOf(r, o), lang)[0].replace(/'/g, '') });
     else say('unclear1');

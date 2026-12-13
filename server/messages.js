@@ -234,6 +234,11 @@ const RIDER = {
     ta: (v) => `${rs(v.amount)}-க்கு QR காட்டுறேன். கஸ்டமர் ஸ்கேன் பண்ணட்டும்.`,
     en: (v) => `Showing a QR for ${rs(v.amount)}. Let the customer scan it.`,
   },
+  cash_mismatch: {
+    hi: (v) => `बकाया ${rs(v.due)} है, आपने ${rs(v.said)} बोला। पैसे गिनकर रकम फिर से बोलिए।`,
+    ta: (v) => `பாக்கி ${rs(v.due)}, நீங்க ${rs(v.said)} சொன்னீங்க. பணத்தை எண்ணிட்டு தொகையை மறுபடி சொல்லுங்க.`,
+    en: (v) => `${rs(v.due)} is due, but you said ${rs(v.said)}. Count the cash and say the amount again.`,
+  },
   qr_mismatch: {
     hi: (v) => `ध्यान दें: बकाया ${rs(v.due)} है, आपने ${rs(v.said)} बोला। ${rs(v.due)} का QR दिखा रहे हैं।`,
     ta: (v) => `கவனிங்க: பாக்கி ${rs(v.due)}, நீங்க ${rs(v.said)} சொன்னீங்க. ${rs(v.due)}-க்கு QR காட்டுறேன்.`,
@@ -299,6 +304,13 @@ const RIDER = {
   calling: { hi: (v) => `${nm(v.customer, 'hi')} को कॉल लगा रहे हैं।`, ta: (v) => `${nm(v.customer, 'ta')}-க்கு கால் பண்றேன்.`, en: (v) => `Calling ${nm(v.customer, 'en')}.` },
   map: { hi: () => 'मैप खोल दिया।', ta: () => 'மேப் திறந்தாச்சு.', en: () => 'Opened the map.' },
   help: { hi: (v) => `आप बोल सकते हैं: ${v.examples}।`, ta: (v) => `நீங்க சொல்லலாம்: ${v.examples}.`, en: (v) => `You can say: ${v.examples}.` },
+  did_you_mean: {
+    hi: (v) => `क्या आपका मतलब है: ${v.action}? 'हां' या 'नहीं' बोलिए।`,
+    ta: (v) => `நீங்க சொன்னது: ${v.action}-ஆ? 'ஆமா' இல்லனா 'இல்ல'னு சொல்லுங்க.`,
+    en: (v) => `Did you mean: ${v.action}? Say yes or no.`,
+  },
+  learned: { hi: () => 'याद रख लिया, अगली बार सीधा समझ जाऊंगा।', ta: () => 'ஞாபகம் வச்சுக்கிட்டேன், அடுத்த தடவை நேரா புரியும்.', en: () => "Got it. I'll remember that next time." },
+  dym_no: { hi: (v) => `ठीक है। ऐसे बोल सकते हैं: ${v.example}।`, ta: (v) => `சரி. இப்படி சொல்லலாம்: ${v.example}.`, en: (v) => `OK. You can say: ${v.example}.` },
   customer_said: { hi: (v) => `ग्राहक (${v.lang}): ${v.text}`, ta: (v) => `கஸ்டமர் (${v.lang}): ${v.text}`, en: (v) => `Customer (${v.lang}): ${v.text}` },
 };
 
@@ -314,6 +326,31 @@ export const ACTION_LABEL = {
   online: { hi: 'ऑनलाइन होना', ta: 'ஆன்லைன்', en: 'going online' },
   offline: { hi: 'ऑफलाइन होना', ta: 'ஆஃப்லைன்', en: 'going offline' },
 };
+
+// What a guessed action is called in "Did you mean …?". "arrived" depends on
+// where the rider is: the store before pickup, the customer after.
+const INTENT_LABEL = {
+  online: { hi: 'ड्यूटी शुरू करना', ta: 'டூட்டி ஸ்டார்ட்', en: 'start duty' },
+  offline: { hi: 'ड्यूटी बंद करना', ta: 'டூட்டி முடிக்கணும்', en: 'end duty' },
+  next_order: { hi: 'नया ऑर्डर', ta: 'புது ஆர்டர்', en: 'next order' },
+  earnings: { hi: 'आज की कमाई', ta: 'இன்னைக்கு வருமானம்', en: "today's earnings" },
+  accept: { hi: 'ऑर्डर लेना', ta: 'ஆர்டர் எடுக்கணும்', en: 'accept the order' },
+  reject: { hi: 'ऑर्डर छोड़ना', ta: 'ஆர்டர் வேண்டாம்', en: 'skip the order' },
+  'arrived@accepted': { hi: 'स्टोर पहुंच गए', ta: 'கடைக்கு வந்துட்டீங்க', en: 'reached the store' },
+  arrived: { hi: 'ग्राहक के पास पहुंच गए', ta: 'கஸ்டமர் கிட்ட வந்துட்டீங்க', en: 'reached the customer' },
+  picked_up: { hi: 'ऑर्डर ले लिया', ta: 'ஆர்டர் எடுத்துட்டீங்க', en: 'picked up the order' },
+  not_ready: { hi: 'ऑर्डर अभी तैयार नहीं', ta: 'ஆர்டர் இன்னும் ரெடி ஆகல', en: 'order not ready yet' },
+  navigate: { hi: 'मैप खोलना', ta: 'மேப் திறக்கணும்', en: 'open the map' },
+  details: { hi: 'ऑर्डर की जानकारी', ta: 'ஆர்டர் விவரம்', en: 'order details' },
+  call_customer: { hi: 'ग्राहक को कॉल', ta: 'கஸ்டமருக்கு கால்', en: 'call the customer' },
+  delivered: { hi: 'डिलीवर हो गया', ta: 'டெலிவர் ஆயிடுச்சு', en: 'delivered' },
+  come_down: { hi: 'ग्राहक को नीचे बुलाना', ta: 'கஸ்டமரை கீழ வர சொல்லணும்', en: 'ask the customer to come down' },
+  cant_find: { hi: 'पता नहीं मिल रहा', ta: 'அட்ரஸ் கிடைக்கல', en: "can't find the address" },
+};
+export function intentLabel(intent, state, lang) {
+  const e = INTENT_LABEL[`${intent}@${state}`] || INTENT_LABEL[intent];
+  return e ? (e[lang] || e.en) : intent;
+}
 
 // Example phrases per order state, for help and "say it like this" tips.
 export const EXAMPLES = {

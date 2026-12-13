@@ -44,6 +44,7 @@ Every reply is spoken back and the app listens again, so the rider never has to 
 - **Understanding, not machine translation:** the server works out what the rider meant ("10 minutes", "gate closed") and sends the customer a known, correct sentence in their language, so no garbled messages reach customers.
 - **Indian numbers and mixed speech:** *dhai sau* = 250, *four fifty* = 450, *char paanch do ek* = OTP 4521, Latin or native script.
 - **Context-aware:** "ho gaya" means *picked up* at the store and *delivered* at the gate. Undo by voice; OTP and cash are checked before "delivered".
+- **Learns new phrases:** when a sentence matches nothing, it guesses the likeliest action from where the order is and how close the words are to phrases it knows, in any script, and asks "Did you mean: picked up?". It never guesses SOS, cash or the opposite of what was said. If the rider says yes, it acts and remembers the sentence for every rider, so the second time it just works. The ops dashboard lists what was learned and can forget it (`server/learn.js`).
 - **Three live screens:** rider app, customer app and an ops dashboard (deliveries by voice, taps saved, messages across languages, SOS), kept in sync with Server-Sent Events.
 - **Keyless and light:** plain Node.js with zero npm dependencies; runs with `docker compose up` and needs no API keys.
 - **Platform-ready:** one API call per utterance (`POST /api/rider/turn`) returns structured actions; `server/platform.js` is the adapter for a real delivery platform.
@@ -51,7 +52,7 @@ Every reply is spoken back and the app listens again, so the rider never has to 
 ## Project layout
 
 ```
-server/  understanding (understand.js, numbers.js, lexicon.js), dialogue (rider-policy.js),
+server/  understanding (understand.js, numbers.js, lexicon.js), learning new phrases (learn.js), dialogue (rider-policy.js),
          messages in 4 languages (messages.js), mock delivery platform (platform.js), UPI QR (upi.js)
 public/  demo page, rider app, customer app, ops dashboard
 test/    understanding, messages and a full delivery end to end

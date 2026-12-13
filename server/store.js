@@ -44,8 +44,11 @@ export function load() {
   return db;
 }
 
+// A demo reset starts the delivery again but keeps what riders taught it.
 export function reset() {
+  const learned = db?.learned || [];
   db = buildSeed();
+  db.learned = learned;
   persist();
   return db;
 }

@@ -170,6 +170,13 @@ const routes = {
     json(res, 200, { ok: true });
   },
 
+  // Ops: remove a phrase riders taught ({ id }, or { id: 'all' }).
+  'POST /api/learned/forget': async (req, res) => {
+    const { id } = await readBody(req);
+    if (id !== 'all' && !Number.isInteger(Number(id))) return json(res, 400, { error: 'id must be a number or "all"' });
+    json(res, 200, { ok: P.forgetLearned(id) });
+  },
+
   'POST /api/alerts/resolve': async (req, res) => {
     const { id } = await readBody(req);
     json(res, 200, { alert: P.resolveAlert(id) || null });

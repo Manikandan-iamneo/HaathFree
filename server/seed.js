@@ -42,6 +42,7 @@ export function buildSeed(now = new Date()) {
     orders: [],
     alerts: [],
     events: [],
+    learned: [], // phrases riders taught with "Did you mean …?" (kept across demo resets)
     stats: { deliveries: 0, voiceActions: 0, tapsSaved: 0, messagesOut: 0, messagesIn: 0, bridged: {}, sos: 0, issues: 0, cashCollected: 0 },
     seq: { order: 4520, msg: 0, event: 0, alert: 0 },
   };

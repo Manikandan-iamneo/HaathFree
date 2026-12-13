@@ -8,6 +8,7 @@ const LANG = { hi: 'Hindi', ta: 'Tamil', kn: 'Kannada', en: 'English' };
 const ALL = ['hi', 'ta', 'kn', 'en'];
 const STATUS = { offered: 'Reviewing an offer', accepted: 'Going to pickup', at_pickup: 'At pickup', picked_up: 'On a delivery', at_drop: 'At customer' };
 const ALERT = { sos: 'SOS', vehicle: 'Vehicle problem', no_response: 'Customer not responding' };
+const WHERE = { offline: 'while offline', idle: 'while waiting for an order', offered: 'on a new order', accepted: 'on the way to the store', at_pickup: 'at the store', picked_up: 'on the way to the customer', at_drop: 'at the customer' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const time = (at) => new Date(at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const pairLabel = (p) => p.split('>').map((l) => LANG[l] || l).join(' to ');
@@ -43,6 +44,7 @@ $('#ops').innerHTML = `
   <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
     <div class="space-y-6">
       ${panel('Needs attention', '<div id="alerts"></div>')}
+      ${panel('Learned from riders', '<div id="learned"></div>')}
       ${panel('Riders', `<div class="overflow-x-auto"><table class="w-full min-w-[640px] text-left text-sm"><thead class="text-xs text-muted-foreground"><tr>${['Rider', 'Language', 'Now', 'Orders', 'Earnings', 'Voice use'].map((h) => `<th class="pb-2 font-medium">${h}</th>`).join('')}</tr></thead><tbody id="riders"></tbody></table></div>`)}
       ${panel('Messages across languages', '<div class="overflow-x-auto"><table class="w-full min-w-[420px] text-center text-sm" id="matrix"></table></div>')}
     </div>
@@ -54,7 +56,7 @@ $('#ops').innerHTML = `
     <div role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgD" class="fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 animate-in fade-in-0 zoom-in-95 sm:rounded-lg">
       <div class="flex flex-col space-y-2 text-center sm:text-left">
         <h2 class="text-lg font-semibold" id="dlgT">Reset the demo?</h2>
-        <p class="text-sm text-muted-foreground" id="dlgD">This clears the current delivery, messages, alerts and counters in every open tab.</p>
+        <p class="text-sm text-muted-foreground" id="dlgD">This clears the current delivery, messages, alerts and counters in every open tab. Phrases learned from riders are kept.</p>
       </div>
       <div class="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
         <button type="button" data-close class="${BTN} border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2 mt-2 sm:mt-0">Cancel</button>
@@ -116,6 +118,15 @@ function render(s) {
       li.querySelector('button').onclick = () => fetch('/api/alerts/resolve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: a.id }) });
       alerts.firstChild.append(li);
     }
+  }
+
+  // Phrases riders taught with "Did you mean …?"
+  const learned = s.learned || [];
+  const lp = $('#learned');
+  if (!learned.length) lp.innerHTML = '<p class="text-sm text-muted-foreground">Nothing yet. When a rider says something HaathFree doesn\'t know, it guesses from where the order is and asks “Did you mean …?”. If the rider says yes, it does it and remembers the phrase for every rider.</p>';
+  else {
+    lp.innerHTML = `<ul class="space-y-2">${learned.map((x) => `<li class="flex items-center justify-between gap-3 rounded-lg bg-secondary/60 px-3 py-2 text-sm"><div class="min-w-0"><p class="truncate font-semibold">“${esc(x.text)}”</p><p class="text-xs text-muted-foreground">${esc(LANG[x.lang] || x.lang)} · means <span class="font-semibold">${esc(x.label)}</span> · learned ${esc(WHERE[x.state] || x.state)} · ${time(x.at)} · used ${x.uses} time${x.uses === 1 ? '' : 's'} since</p></div><button type="button" data-forget="${x.id}" class="${BTN} border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground h-8 rounded-md px-3 text-xs">Forget</button></li>`).join('')}</ul><p class="mt-3 text-xs text-muted-foreground">${learned.length} phrase${learned.length === 1 ? '' : 's'} learned. Kept when the demo is reset.</p>`;
+    lp.querySelectorAll('[data-forget]').forEach((b) => { b.onclick = () => fetch('/api/learned/forget', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: Number(b.dataset.forget) }) }); });
   }
 
   // Riders

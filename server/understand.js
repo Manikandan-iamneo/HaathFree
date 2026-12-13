@@ -83,6 +83,9 @@ const NO_BEFORE = new Set(['traffic', 'rain']);
 // Short sounds that mean yes or no only when said on their own: "na" (no) is
 // also a Hindi filler ("ruko na"), and "hmm" is thinking, not agreeing.
 const PARTICLES = new Set(['na', 'ha', 'haa', 'hm', 'hmm', 'ji']);
+// "Hmm" is never a yes on its own: a stray "hmm", or road noise heard as one,
+// must not accept an order, confirm cash or teach a phrase. The rider is asked again.
+const NEVER_YES = new Set(['hm', 'hmm', 'hmmm', 'mm', 'mmm', 'uh', 'um', 'umm']);
 // Words that are commands only in a short sentence: "galat" alone is "undo",
 // but "yeh galat address hai" is about the address; "ho gaya" alone is "done",
 // but "app band ho gaya" is not.
@@ -96,6 +99,7 @@ function refine(tokens, hits, negatable) {
     return false;
   };
   return hits.filter((h) => {
+    if (h.intent === 'yes' && h.kind === 'word' && NEVER_YES.has(tokens[h.start])) return false;
     if ((h.intent === 'yes' || h.intent === 'no') && h.kind === 'word' && PARTICLES.has(tokens[h.start]) && (h.start > 0 || tokens.length > 3)) return false;
     if (tokens.length > 3 && SHORT_ONLY.has(tokens.slice(h.start, h.end).join(' '))) return false;
     if (!negatable.has(h.intent)) return true;

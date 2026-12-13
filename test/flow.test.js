@@ -24,6 +24,7 @@ beforeEach(() => {
   P.setOfferDelay(null);
   resetSessions();
   P.reset();
+  P.forgetLearned('all');
 });
 
 const rider = () => P.getRider('r1');
@@ -177,13 +178,129 @@ test('replies follow the language the rider speaks', () => {
   assert.match(out.reply.text, /பிரியாணி ஜங்ஷன்/);
 });
 
-test('unclear speech gets a retry, then an example', () => {
+test('unclear speech gets a retry, then a guess from where the order is', () => {
   startShift();
   say('accept');
   const a = say('umm hello there');
   assert.match(a.reply.en, /didn't get that/);
+  const b = say('blah blah');
+  assert.match(b.reply.en, /Did you mean: reached the store\?/);
+  assert.equal(order().status, 'accepted', 'nothing happens before the rider says yes');
+  const c = say('no');
+  assert.match(c.reply.en, /You can say/);
+  assert.equal(order().status, 'accepted');
+  assert.equal(P.learnedPhrases().length, 0, 'a "no" teaches nothing');
+});
+
+test('Did you mean: a new phrase is guessed, confirmed, done and learned', () => {
+  startShift();
+  say('accept');
+  say('restaurant pahunch gaya');
+  assert.equal(order().status, 'at_pickup');
+  const a = say('maal utha liya');
+  assert.match(a.reply.en, /Did you mean: picked up the order\?/);
+  assert.equal(a.pending, 'did_you_mean');
+  assert.equal(order().status, 'at_pickup', 'asked first, not done');
+  const b = say('haan');
+  assert.equal(order().status, 'picked_up');
+  assert.match(b.reply.en, /remember/);
+  assert.equal(lastToCustomer().key, 'picked_up', 'the customer is told, as for "order le liya"');
+  assert.deepEqual(P.learnedPhrases().map((x) => [x.text, x.intent]), [['maal utha liya', 'picked_up']]);
+
+  // The next delivery (after a demo reset, which keeps what was learned): no question this time.
+  resetSessions();
+  P.reset();
+  startShift();
+  say('accept');
+  say('restaurant pahunch gaya');
+  const c = say('Maal utha liya');
+  assert.equal(order().status, 'picked_up');
+  assert.doesNotMatch(c.reply.en, /Did you mean/);
+  assert.equal(P.learnedPhrases()[0].uses, 1);
+});
+
+test('Did you mean: never the opposite, and never risky', () => {
+  startShift();
+  const a = say('this one is fine i will do it');
+  assert.match(a.reply.en, /Did you mean: accept the order\?/);
+  say('yes');
+  assert.equal(order().status, 'accepted');
+  // A weak guess on a new order is not offered: accept and skip are equally likely.
+  P.reset();
+  resetSessions();
+  startShift();
+  say('umm hello there');
   const b = say('what what');
-  assert.match(b.reply.en, /keep it short/);
+  assert.doesNotMatch(b.reply.en, /Did you mean/);
+  assert.equal(order().status, 'offered');
+});
+
+test('Did you mean: works in Tamil, and learned phrases can be forgotten', () => {
+  P.setRiderLang(rider(), 'ta');
+  startShift();
+  say('சரி');
+  say('கடைக்கு வந்துட்டேன்');
+  assert.equal(order().status, 'at_pickup');
+  say('சாமான் கைல வந்துடுச்சு');
+  const a = say('சாமான் கைல வந்துடுச்சு');
+  assert.equal(a.reply.lang, 'ta');
+  assert.match(a.reply.en, /Did you mean: picked up the order\?/);
+  say('ஆமா');
+  assert.equal(order().status, 'picked_up');
+  const [x] = P.learnedPhrases();
+  assert.equal(x.lang, 'ta');
+  assert.equal(P.forgetLearned(x.id), true);
+  assert.equal(P.learnedPhrases().length, 0);
+});
+
+test('false positives: stray sounds and words in the wrong place change nothing', () => {
+  startShift();
+  for (const noise of ['hmm', 'hmm uh', 'mm', 'umm']) {
+    say(noise);
+    assert.equal(order().status, 'offered', `"${noise}" must not accept an order`);
+  }
+  say('should I accept this?');
+  assert.equal(order().status, 'offered', 'a question is not a yes');
+  say("don't accept");
+  assert.equal(order().status, 'offered', 'a negative is not a yes');
+  say('haan');
+  assert.equal(order().status, 'accepted', 'a real yes still works');
+  say('restaurant pahunch gaya');
+  say('accept');
+  assert.equal(order().status, 'at_pickup', '"accept" at the store does nothing');
+  say('delivered');
+  assert.equal(order().status, 'at_pickup', '"delivered" at the store does nothing');
+  const sos = say('accident');
+  assert.match(sos.reply.en, /emergency\?/, 'SOS asks first');
+  say('hmm');
+  assert.equal(P.snapshot('ops').alerts.length, 0, '"hmm" does not confirm an SOS');
+});
+
+test('false positives: a wrong cash amount is never marked paid', () => {
+  startShift();
+  say('nahi');
+  P.offerNext('r1');
+  assert.equal(order().payment.due, 450);
+  say('haan');
+  say('restaurant pahunch gaya');
+  say('order le liya');
+  say('pahunch gaya');
+  const a = say('collected 400 cash');
+  assert.equal(order().payment.paid, false, '₹400 said, ₹450 due: not paid');
+  assert.match(a.reply.en, /₹450 is due, but you said ₹400/);
+  const b = say('sorry, collected 450 cash');
+  assert.equal(order().payment.paid, true);
+  assert.match(b.reply.en, /₹450 received/);
+});
+
+test('Did you mean: a sentence with numbers is acted on but not learned', () => {
+  startShift();
+  say('accept');
+  say('restaurant pahunch gaya');
+  say('maal utha liya 2');
+  say('haan');
+  assert.equal(order().status, 'picked_up');
+  assert.equal(P.learnedPhrases().length, 0);
 });
 
 test('taps saved and messages bridged are counted for the ops view', () => {
