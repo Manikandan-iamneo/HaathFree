@@ -222,6 +222,25 @@ function banner(text, ms = 0) {
   if (ms) banner.t = setTimeout(() => { state.notice = null; showNotice(); }, ms);
 }
 
+// Hands-free means nobody touches the phone, so keep the screen on while on duty.
+let wake = null;
+let waking = false;
+async function keepAwake(on) {
+  try {
+    if (on && !wake && !waking && navigator.wakeLock && document.visibilityState === 'visible') {
+      waking = true;
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; });
+    } else if (!on && wake) {
+      await wake.release();
+      wake = null;
+    }
+  } catch { wake = null; } finally { waking = false; }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepAwake(Boolean(state.snap?.rider.online));
+});
+
 function setMode(mode, text) {
   state.mode = mode;
   const mic = $('#mic');
@@ -329,6 +348,7 @@ function render(snap) {
   $('#avatar').textContent = r.name.en.charAt(0);
   $('#vehicle').textContent = r.vehicle;
   setSwitch($('#duty'), r.online);
+  keepAwake(r.online);
   $('#dutyText').textContent = r.online ? L.online : L.offline;
   $('#dutyText').className = r.online ? 'text-success' : 'text-muted-foreground';
   document.querySelectorAll('#langs button').forEach((b) => {
