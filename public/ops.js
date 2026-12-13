@@ -7,7 +7,7 @@ const $ = (s) => document.querySelector(s);
 const LANG = { hi: 'Hindi', ta: 'Tamil', kn: 'Kannada', en: 'English' };
 const ALL = ['hi', 'ta', 'kn', 'en'];
 const STATUS = { offered: 'Reviewing an offer', accepted: 'Going to pickup', at_pickup: 'At pickup', picked_up: 'On a delivery', at_drop: 'At customer' };
-const ALERT = { sos: 'SOS', vehicle: 'Vehicle problem', no_response: 'Customer not responding' };
+const ALERT = { sos: 'SOS', vehicle: 'Vehicle problem', no_response: 'Customer not responding', cancel: 'Cancel request' };
 const WHERE = { offline: 'while offline', idle: 'while waiting for an order', offered: 'on a new order', accepted: 'on the way to the store', at_pickup: 'at the store', picked_up: 'on the way to the customer', at_drop: 'at the customer' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const time = (at) => new Date(at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });

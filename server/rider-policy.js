@@ -27,6 +27,7 @@ export function examplesFor(state, lang) {
   return e[lang] || e.en;
 }
 
+const SUPPORT = { en: 'Support', hi: 'सपोर्ट', ta: 'சப்போர்ட்' };
 const mapUrl = (place, city) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place}, ${city}`)}`;
 
 // The new-order announcement, in the rider's language.
@@ -240,6 +241,20 @@ export function riderTurn(riderId, u) {
     say('sos_confirm');
     return finish();
   }
+  // Only support can cancel a running order; on an offer it simply means "skip".
+  if (has('cancel_order') && o) {
+    if (o.status === 'offered') {
+      P.checkpoint(r, o, ACTION_LABEL.reject);
+      P.reject(o, r);
+      count('reject');
+      say('rejected');
+      return finish();
+    }
+    P.raiseAlert('cancel', r, o, u.text);
+    count('issue');
+    say('cancel_request');
+    return finish();
+  }
   if (has('undo')) {
     const label = P.undo(r);
     s.pending = null;
@@ -248,8 +263,27 @@ export function riderTurn(riderId, u) {
     return finish();
   }
   if (has('repeat') && !specific.length) {
-    if (s.lastReply) says.push(s.lastReply);
+    // While an offer waits, "repeat" always means the offer.
+    if (o && o.status === 'offered') says.push(offerReadout(r.id));
+    else if (s.lastReply) says.push(s.lastReply);
     else say('no_order');
+    return finish();
+  }
+  if (has('call_support')) {
+    count('call');
+    effects.push({ type: 'call', name: SUPPORT });
+    say('calling_support');
+    return finish();
+  }
+  if (has('customer_said')) {
+    const last = o && [...o.messages].reverse().find((m) => m.from === 'customer');
+    if (last) says.push(messageReadout(r.id, last));
+    else say('no_customer_msg');
+    return finish();
+  }
+  // "Thank you", "hello": a friendly word back, never an action.
+  if ((has('thanks') || has('greet')) && I.every((k) => k === 'thanks' || k === 'greet') && !sendWords) {
+    say(has('thanks') ? 'thanks_reply' : 'hello_reply');
     return finish();
   }
   if (has('help_commands')) {
@@ -293,6 +327,8 @@ export function riderTurn(riderId, u) {
 
   // ---------------------------------------------------------- 4. a new order on offer
   if (o.status === 'offered') {
+    // "Yes… no": a mixed answer is not an answer. Ask again rather than guess.
+    if (has('yes') && has('no') && !has('accept') && !has('reject')) { say('hint_offer'); return finish(); }
     if (has('accept') || (has('yes') && !has('reject') && !has('no'))) {
       P.checkpoint(r, o, ACTION_LABEL.accept);
       P.accept(o, spoken);
@@ -360,7 +396,7 @@ export function riderTurn(riderId, u) {
         // "Picked up, on my way" is one update, not two.
         if (has('picked_up')) { handled = true; break; }
         if (st === 'at_pickup') pickUp();
-        else if (st === 'accepted') say('head_to_store');
+        else if (st === 'accepted') { if (u.marker) tell('on_the_way'); else say('head_to_store'); }
         else if (st === 'picked_up') tell('on_the_way');
         handled = true;
         break;
@@ -397,8 +433,15 @@ export function riderTurn(riderId, u) {
         else if (!u.slots.otp) tell('ask_otp');
         handled = true;
         break;
+      case 'call_store':
+        count('call');
+        effects.push({ type: 'call', name: P.varsOf(o).store });
+        say('calling_store', P.varsOf(o));
+        handled = true;
+        break;
       case 'call_customer':
-        if (has('issue_no_response')) break;
+        // "Restaurant ko call karo" is a call to the store, not the customer.
+        if (has('issue_no_response') || has('call_store')) break;
         P.sendToCustomer(o, 'calling', {}, spoken);
         count('call');
         effects.push({ type: 'call', name: P.varsOf(o).customer });

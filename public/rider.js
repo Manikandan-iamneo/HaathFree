@@ -31,7 +31,7 @@ const UI = {
     free: 'फ्री मोड: कोई API key नहीं चाहिए। आपके ब्राउज़र की अपनी आवाज़ इस्तेमाल होती है।',
     noMic: 'माइक्रोफ़ोन की अनुमति बंद है।', noSR: 'यह ब्राउज़र सुन नहीं सकता। सुझाव दबाएं या लिखें।', noNet: 'आवाज़ पहचान के लिए इंटरनेट चाहिए। तब तक नीचे लिखें।',
     collectCash: (n) => `₹${n} कैश लें`, toCust: (n) => `${n} को:`, custSaid: (l) => `ग्राहक ने कहा, ${l} से:`, custSaidPlain: 'ग्राहक ने कहा',
-    delivered: (n) => `डिलीवर हो गया, +₹${n} कमाए`, calling: (n) => `${n} को कॉल कर रहे हैं (डेमो)`,
+    delivered: (n) => `डिलीवर हो गया, +₹${n} कमाए`, calling: (n) => `${n} को कॉल कर रहे हैं…`, callDemo: 'डेमो कॉल। इंटीग्रेशन के बाद यह प्लेटफ़ॉर्म की अपनी कॉलिंग से अपने-आप जुड़ेगी।', connErr: 'नेटवर्क की दिक्कत। फिर से बोलिए।',
     noVoice: (l) => `इस डिवाइस में ${l} आवाज़ नहीं है, इसलिए जवाब अंग्रेज़ी में पढ़े जाएंगे।`, custMsgIn: (l) => `ग्राहक ने ${l} में मैसेज भेजा।`,
     steps: ['स्वीकार', 'स्टोर', 'पिकअप', 'गेट', 'डिलीवर'],
     phrases: { online: 'ड्यूटी शुरू', offline: 'ड्यूटी बंद', accept: 'हां, ले लो', reject: 'नहीं चाहिए', paid: 'पैसा मिल गया', undo: 'वापस लो' },
@@ -50,7 +50,7 @@ const UI = {
     free: 'இலவச முறை: API key தேவையில்லை. உங்கள் உலாவியின் உள்ளமைந்த குரலைப் பயன்படுத்துகிறது.',
     noMic: 'மைக்ரோஃபோன் அனுமதி தடுக்கப்பட்டுள்ளது.', noSR: 'இந்த உலாவியால் கேட்க முடியாது. பரிந்துரையைத் தட்டவும் அல்லது தட்டச்சு செய்யவும்.', noNet: 'குரல் அடையாளத்துக்கு இன்டர்நெட் வேணும். அதுவரை கீழே டைப் பண்ணுங்க.',
     collectCash: (n) => `₹${n} பணம் வசூலிக்கவும்`, toCust: (n) => `${n} அவர்களுக்கு:`, custSaid: (l) => `வாடிக்கையாளர் சொன்னது, ${TA_FROM[l] || l}:`, custSaidPlain: 'வாடிக்கையாளர் சொன்னது',
-    delivered: (n) => `டெலிவரி முடிந்தது, +₹${n} சம்பாதித்தீர்கள்`, calling: (n) => `${n} அவர்களை அழைக்கிறோம் (டெமோ)`,
+    delivered: (n) => `டெலிவரி முடிந்தது, +₹${n} சம்பாதித்தீர்கள்`, calling: (n) => `${n}-க்கு கால் பண்றோம்…`, callDemo: 'டெமோ கால். இணைத்த பிறகு, பிளாட்ஃபார்மின் சொந்த காலிங் மூலம் தானாக இணையும்.', connErr: 'நெட்வொர்க் பிரச்சனை. மறுபடி சொல்லுங்க.',
     noVoice: (l) => `இந்தச் சாதனத்தில் ${l} குரல் இல்லை, அதனால் பதில்கள் ஆங்கிலத்தில் படிக்கப்படும்.`, custMsgIn: (l) => `கஸ்டமர் ${TA_IN[l] || l} மெசேஜ் அனுப்பியிருக்காங்க.`,
     steps: ['ஏற்பு', 'கடை', 'எடுத்தது', 'வாசல்', 'டெலிவரி'],
     phrases: { online: 'டூட்டி ஸ்டார்ட்', offline: 'டூட்டி முடிஞ்சது', accept: 'சரி எடுக்கிறேன்', reject: 'வேண்டாம்', paid: 'பணம் வந்துடுச்சு', undo: 'அன்டு பண்ணு' },
@@ -69,7 +69,7 @@ const UI = {
     free: "Free mode: no API keys needed. Uses your browser's built-in speech.",
     noMic: 'Microphone permission is blocked.', noSR: "This browser can't listen. Tap a suggestion or type instead.", noNet: 'Speech recognition needs an internet connection. Type meanwhile.',
     collectCash: (n) => `Collect ₹${n} cash`, toCust: (n) => `To ${n}:`, custSaid: (l) => `Customer said, from ${l}:`, custSaidPlain: 'Customer said',
-    delivered: (n) => `Delivered, +₹${n} earned`, calling: (n) => `Calling ${n} (demo)`,
+    delivered: (n) => `Delivered, +₹${n} earned`, calling: (n) => `Calling ${n}…`, callDemo: "Demo call. Once integrated, it connects automatically through the platform's own calling.", connErr: 'Connection problem. Please say it again.',
     noVoice: (l) => `This device has no ${l} voice, so replies are read in English.`, custMsgIn: (l) => `The customer sent a message in ${l}.`,
     steps: ['Accepted', 'Store', 'Picked up', 'Gate', 'Delivered'],
     phrases: { online: 'go online', offline: 'go offline', accept: 'yes, accept', reject: 'reject', paid: 'payment received', undo: 'undo' },
@@ -144,6 +144,7 @@ const SHELL = `
   <section class="flex flex-col items-center gap-2 py-1">
     <button type="button" id="mic" data-state="idle" class="${MIC.base} ${MIC.idle}"></button>
     <p class="text-sm font-semibold" id="status"></p>
+    <p class="w-full rounded-xl bg-card px-3 py-2 text-center text-base font-medium leading-snug" id="caption" aria-hidden="true" hidden></p>
     <p class="text-[11px] text-muted-foreground" id="spaceHint"></p>
     <p class="max-w-full truncate rounded-full bg-secondary px-3 py-1 text-sm italic" id="partial" hidden></p>
     <div class="flex items-center gap-3 text-xs">
@@ -175,6 +176,11 @@ const SHELL = `
 </div>`;
 $('#rider').innerHTML = SHELL;
 const CROSSING_EMPTY = document.querySelector('#crossing')?.innerHTML || '';
+// On the phone (/rider) pop-ups sit on the screen, not at the bottom of a long page.
+if (!document.querySelector('#crossing')) {
+  $('#overlay').classList.replace('absolute', 'fixed');
+  $('#overlayCard').classList.add('mx-auto', 'max-w-md');
+}
 
 const state = {
   lang: 'hi',
@@ -253,6 +259,12 @@ function addRow(kind, text, { en = '', label = '' } = {}) {
     li.children[0].textContent = label;
     li.children[1].textContent = text;
     if (showEn) li.lastElementChild.textContent = `EN: ${en}`;
+  }
+  // The newest reply is also shown under the mic, so it can be read in a noisy place.
+  if (kind === 'said') $('#caption').hidden = true;
+  if (kind === 'reply' || kind === 'received') {
+    $('#caption').textContent = label ? `${label} ${text}` : text;
+    $('#caption').hidden = false;
   }
   const box = $('#convo');
   const partial = box.querySelector('[data-partial]');
@@ -475,7 +487,7 @@ function renderOverlay() {
   } else if (ov.type === 'delivered') {
     card.innerHTML = `<div class="flex flex-col items-center gap-3 text-center">${icon('CheckCircle2', 'size-12 text-success')}<p class="font-display text-xl font-semibold">${esc(L.delivered(ov.earned))}</p><button type="button" id="ovOk" class="${B.primary} w-full">${esc(L.ok)}</button></div>`;
   } else {
-    card.innerHTML = `<div class="flex flex-col items-center gap-3 text-center">${ov.href ? icon('MapPin', 'size-10 text-primary') : icon('Phone', 'size-10 text-primary')}<p class="font-display text-lg font-semibold">${esc(ov.text)}</p>${ov.href ? `<a href="${esc(ov.href)}" target="_blank" rel="noreferrer" class="text-sm font-medium text-primary underline">${esc(L.openMap)}</a>` : ''}<button type="button" id="ovOk" class="${B.secondary} w-full">${esc(L.ok)}</button></div>`;
+    card.innerHTML = `<div class="flex flex-col items-center gap-3 text-center">${ov.href ? icon('MapPin', 'size-10 text-primary') : icon('Phone', 'size-10 text-primary')}<p class="font-display text-lg font-semibold">${esc(ov.text)}</p>${ov.sub ? `<p class="text-xs text-muted-foreground">${esc(ov.sub)}</p>` : ''}${ov.href ? `<a href="${esc(ov.href)}" target="_blank" rel="noreferrer" class="text-sm font-medium text-primary underline">${esc(L.openMap)}</a>` : ''}<button type="button" id="ovOk" class="${B.secondary} w-full">${esc(L.ok)}</button></div>`;
   }
   const ok = $('#ovOk');
   if (ok) ok.onclick = () => { state.overlay = null; renderOverlay(); };
@@ -532,9 +544,14 @@ function handleEffect(e) {
   const o = state.snap?.order;
   if (e.type === 'qr' && o) syncQr(o);
   if (e.type === 'map') state.overlay = { type: 'notice', text: t().openMap, href: e.url };
-  if (e.type === 'call') state.overlay = { type: 'notice', text: t().calling(nm(e.name)) };
+  if (e.type === 'call') state.overlay = { type: 'notice', text: t().calling(nm(e.name)), sub: t().callDemo };
   if (e.type === 'sos') { state.overlay = { type: 'sos' }; navigator.vibrate?.([200, 100, 200]); }
   if (e.type === 'delivered') state.overlay = { type: 'delivered', earned: e.earned };
+  // Hands-free means no tap needed: calls, maps and "delivered" close by themselves.
+  if (['call', 'map', 'delivered'].includes(e.type)) {
+    const ov = state.overlay;
+    setTimeout(() => { if (state.overlay === ov) { state.overlay = null; renderOverlay(); } }, 5000);
+  }
   renderOverlay();
 }
 
@@ -596,7 +613,7 @@ async function sendTurn(alternatives, typed = false) {
   try {
     r = await post('/api/rider/turn', { text: alternatives[0], alternatives, lang: state.lang });
   } catch {
-    addRow('reply', 'Connection problem. Please try again.');
+    addRow('reply', t().connErr);
     setMode('idle');
     return;
   }

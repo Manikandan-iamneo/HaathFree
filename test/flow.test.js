@@ -181,7 +181,7 @@ test('replies follow the language the rider speaks', () => {
 test('unclear speech gets a retry, then a guess from where the order is', () => {
   startShift();
   say('accept');
-  const a = say('umm hello there');
+  const a = say('umm the blue thing');
   assert.match(a.reply.en, /didn't get that/);
   const b = say('blah blah');
   assert.match(b.reply.en, /Did you mean: reached the store\?/);
@@ -262,7 +262,8 @@ test('false positives: stray sounds and words in the wrong place change nothing'
   say('should I accept this?');
   assert.equal(order().status, 'offered', 'a question is not a yes');
   say("don't accept");
-  assert.equal(order().status, 'offered', 'a negative is not a yes');
+  assert.equal(order(), null, '"don\'t accept" skips the offer, it never accepts it');
+  P.offerNext('r1');
   say('haan');
   assert.equal(order().status, 'accepted', 'a real yes still works');
   say('restaurant pahunch gaya');
@@ -291,6 +292,49 @@ test('false positives: a wrong cash amount is never marked paid', () => {
   const b = say('sorry, collected 450 cash');
   assert.equal(order().payment.paid, true);
   assert.match(b.reply.en, /₹450 received/);
+});
+
+test('mentor phrases: everyday English works at every step', () => {
+  say('start my shift');
+  assert.equal(rider().online, true);
+  P.offerNext('r1');
+  assert.match(say('repeat that').reply.en, /New order/, 'repeat on an offer reads the offer again');
+  assert.match(say("what's the pay").reply.en, /you earn/);
+  say('go ahead');
+  assert.equal(order().status, 'accepted');
+  const told = order().messages.length;
+  say("tell the customer I'm on my way");
+  assert.ok(order().messages.length > told, 'the customer is told when the rider asks');
+  const c = say('cancel the order');
+  assert.match(c.reply.en, /Only support can cancel/);
+  assert.equal(order().status, 'accepted', '"cancel the order" is flagged, never an undo');
+  const store = say('call the restaurant');
+  assert.match(store.reply.en, /^Calling /);
+  assert.ok(store.effects.some((e) => e.type === 'call'), 'a demo call to the store');
+  assert.match(say('restaurant ko call karo').reply.en, /^Calling /);
+  assert.equal(order().messages.at(-1).key === 'calling', false, 'calling the store does not ring the customer');
+  assert.match(say('call support').reply.en, /Calling support/);
+  assert.match(say('thank you').reply.en, /welcome/);
+  assert.match(say('hello').reply.en, /listening/);
+  say('reached the restaurant');
+  say('got the order');
+  say("I'm outside");
+  assert.match(say('what did the customer say').reply.en, /No message/);
+  P.sendToRider(order(), 'coming_down');
+  assert.match(say('what did the customer say').reply.en, /coming down/);
+});
+
+test('mentor phrases: skipping and quitting in plain words', () => {
+  startShift();
+  say('yes no');
+  assert.equal(order().status, 'offered', 'a mixed "yes… no" asks again, it neither takes nor skips');
+  say('nah');
+  assert.equal(order(), null);
+  P.offerNext('r1');
+  say('chhodo');
+  assert.equal(order(), null);
+  say('stop for today');
+  assert.equal(rider().online, false);
 });
 
 test('Did you mean: a sentence with numbers is acted on but not learned', () => {
@@ -373,7 +417,8 @@ test('"collected 450 cash" marks the order paid instead of showing the QR again'
 test('false positives never act: "don\'t accept", "not reached", an accident on the road', () => {
   startShift();
   say("don't accept this order");
-  assert.equal(order().status, 'offered', 'not accepted');
+  assert.equal(order(), null, 'never accepted: like "accept nahi", it skips the offer');
+  P.offerNext('r1');
   say('accept nahi karna');
   assert.equal(order()?.status ?? 'rejected', 'rejected', 'a Hindi "accept nahi" rejects');
   P.offerNext('r1');
